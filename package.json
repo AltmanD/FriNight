@@ -1,0 +1,44 @@
+{
+  "name": "frinight",
+  "version": "0.1.0",
+  "description": "Read local Claude Code / Codex sessions and turn them into a private, story-style recap.",
+  "type": "module",
+  "bin": {
+    "frinight": "bin/frinight.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "web",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node bin/frinight.js",
+    "scan": "node bin/frinight.js scan",
+    "doctor": "node bin/frinight.js doctor",
+    "test": "node --test",
+    "demo:gen": "node scripts/gen-demo.js",
+    "demo": "npm run demo:gen && npm run preview",
+    "preview": "node scripts/preview.js"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "wrapped",
+    "usage",
+    "local-first"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AltmanD/FriNight.git"
+  },
+  "homepage": "https://github.com/AltmanD/FriNight#readme",
+  "bugs": {
+    "url": "https://github.com/AltmanD/FriNight/issues"
+  }
+}

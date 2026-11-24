@@ -1,0 +1,15 @@
+.layout-preview { position:fixed; top:max(10px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:3px; padding:4px 6px; border:1px solid #DCE6DC; border-radius:24px; background:#FEFDF8F2; box-shadow:0 3px 14px #263A3509; z-index:40; white-space:nowrap; }
+.preview-label { color:var(--muted); font-size:11px; margin:0 7px; }
+.layout-preview button { border:0; border-radius:18px; padding:6px 13px; min-height:32px; font-size:12px; background:transparent; color:var(--muted); }
+.layout-preview button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+body[data-layout="pc"]:not([data-preview-scaled="true"]) .story { height:min(calc(100dvh - 112px), 820px); margin-top:42px; }
+body[data-preview-mode="phone"] .story { width:min(390px, 100vw); height:min(844px, calc(100dvh - 86px)); margin-top:46px; border-radius:24px; }
+body[data-preview-mode="phone"] .scene { padding-left:28px; padding-right:28px; }
+body[data-preview-mode="phone"] .progress-rail { top:auto; left:50%; bottom:max(10px, calc((100dvh - min(844px, 100dvh - 86px) - 46px) / 2 + 5px)); transform:translateX(-50%); }
+body[data-preview-mode="phone"] .progress-rail ol { flex-direction:row; }
+body[data-preview-scaled="true"] { overflow:hidden; }
+body[data-preview-scaled="true"] .story { position:fixed; left:calc((100vw - var(--preview-pc-width)) / 2); top:calc(66px + (100dvh - 86px - var(--preview-pc-height)) / 2); width:1280px; height:820px; margin:0; transform:scale(var(--preview-scale)); transform-origin:top left; }
+body[data-preview-scaled="true"] .progress-rail { top:auto; left:50%; bottom:7px; transform:translateX(-50%); }
+body[data-preview-scaled="true"] .progress-rail ol { flex-direction:row; }
+@media (max-width:1023px) { body[data-preview-mode="auto"] .scene-header { margin-top:28px; } }
+@media (max-width:639px) { .layout-preview { top:max(7px, env(safe-area-inset-top)); } .preview-label { display:none; } body[data-preview-mode="phone"] .story { border-radius:0; } }

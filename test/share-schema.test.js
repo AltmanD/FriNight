@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildShare, projectNameHashes, sensitive, validateShare } from '../src/report/share.js';
+import { validateReport } from '../src/report/schema.js';
+const m = { scale: { turns: 3, sessions: 1, toolCalls: 0 }, usage: { tokens: 0 }, collaboration: { D: 0, labels: { default: 0 } }, cost: { displayable: false }, rhythm: { activeMs: 60000, activeDays: 1 } };
+const meta = { range: { label: '11月14日 – 11月20日' }, generatedDate: '2026-11-20', demo: false, redact: { locked: false } };
+const scenes = [{ id: 'scale', title: '规模', hero: { display: '3', unit: '个回合' }, stats: [] }, { id: 'you', title: '画像', persona: { id: 'steady', name: '稳健搭子', tagline: '节奏刚刚好。' }, wish: { text: '下周继续。', storageKey: 'test' } }];
+test('share fills exactly four safe fallback stats and excludes private fields', () => { const s = buildShare({ metrics: m, meta, scenes }); assert.deepEqual(s.stats.map(t => t.key), ['sessions', 'toolCalls', 'activeTime', 'activeDays']); assert.equal(s.stats.length, 4); assert.equal(buildShare({ metrics: { ...m, scale: { ...m.scale, turns: 0 } }, meta, scenes }), null); assert.throws(() => validateShare({ ...s, path: 'secret' })); assert.throws(() => validateShare({ ...s, wish: { text: 'desk-top' } }), /阻止生成/); });
+test('hashes canonicalize names, deduplicate, and exclude unknown', () => { assert.deepEqual(projectNameHashes(['FriNight', 'frinight', '未知项目']), ['9a230a8e79dfaaffbb8bc68c409fd0ce5c9be49d6de4399d207276487e8989d6']); assert.deepEqual(projectNameHashes(['é']), projectNameHashes(['é'])); assert.equal(sensitive('23:00'), false); for (const s of ['a:b', 'www.example', 'AKIA', 'a'.repeat(32), '/tmp'])
+    assert.equal(sensitive(s), true); });
+test('report requires privacy, explicit share, unique scenes and display fields', () => { const r = { schemaVersion: 3, meta, scenes, share: buildShare({ metrics: m, meta, scenes }), privacy: { projectNameHashes: [] } }; assert.equal(validateReport(r), r); assert.throws(() => validateReport({ ...r, privacy: {} }), /privacy/); const copy = { ...r }; delete copy.share; assert.throws(() => validateReport(copy), /share/); assert.throws(() => validateReport({ ...r, scenes: [...scenes, scenes[0]] }), /scenes.id/); });

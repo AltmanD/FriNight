@@ -1,0 +1,555 @@
+{
+  "schemaVersion": 3,
+  "meta": {
+    "brand": "FriNight",
+    "generator": {
+      "name": "frinight",
+      "version": "0.1.0"
+    },
+    "generatedAt": "2026-11-20T13:03:11.000Z",
+    "generatedDate": "2026-11-20",
+    "platform": "linux",
+    "demo": true,
+    "empty": false,
+    "redact": {
+      "locked": false
+    },
+    "range": {
+      "kind": "last7",
+      "from": "2026-11-13T16:00:00.000Z",
+      "to": "2026-11-20T16:00:00.000Z",
+      "localFrom": "2026-11-14",
+      "days": 7,
+      "label": "11月14日 – 11月20日",
+      "timezone": "Asia/Shanghai"
+    }
+  },
+  "scenes": [
+    {
+      "id": "scale",
+      "title": "规模",
+      "hero": {
+        "display": "293",
+        "unit": "个回合"
+      },
+      "stats": [
+        {
+          "key": "sessions",
+          "display": "24"
+        },
+        {
+          "key": "toolCalls",
+          "display": "293"
+        },
+        {
+          "key": "tokens",
+          "display": "562",
+          "unit": "万"
+        },
+        {
+          "key": "cost",
+          "display": "$6.01"
+        }
+      ]
+    },
+    {
+      "id": "rhythm",
+      "title": "节奏",
+      "latest": {
+        "display": "18:35",
+        "period": "傍晚",
+        "activity": "处理「修复登录接口」",
+        "detail": "这次会话从 18:00 聊到 18:35，共 8 个回合，主要在改文件。",
+        "occurredAt": "2026-11-17T10:35:00.000Z",
+        "localDate": "2026-11-17",
+        "timezone": "Asia/Shanghai"
+      }
+    },
+    {
+      "id": "tasks",
+      "title": "任务",
+      "pie": [
+        {
+          "id": "coding",
+          "label": "写代码",
+          "value": 11,
+          "display": "46%",
+          "sessionDisplay": "11 个会话",
+          "detail": "包括「修复登录接口」等"
+        },
+        {
+          "id": "reading",
+          "label": "阅读翻译",
+          "value": 4,
+          "display": "17%",
+          "sessionDisplay": "4 个会话",
+          "detail": "包括「翻译使用文档」等"
+        },
+        {
+          "id": "office",
+          "label": "办公文档",
+          "value": 4,
+          "display": "17%",
+          "sessionDisplay": "4 个会话",
+          "detail": "包括「整理季度汇报」等"
+        },
+        {
+          "id": "discussion",
+          "label": "讨论",
+          "value": 2,
+          "display": "8%",
+          "sessionDisplay": "2 个会话",
+          "detail": "「讨论实现方案」"
+        },
+        {
+          "id": "writing",
+          "label": "写作",
+          "value": 2,
+          "display": "8%",
+          "sessionDisplay": "2 个会话",
+          "detail": "「润色周报草稿」"
+        },
+        {
+          "id": "other",
+          "label": "其他",
+          "value": 1,
+          "display": "4%",
+          "sessionDisplay": "1 个会话",
+          "detail": "「继续处理任务」"
+        }
+      ]
+    },
+    {
+      "id": "together",
+      "title": "协作",
+      "ratio": {
+        "rightText": "79%"
+      },
+      "split": {
+        "right": {
+          "label": "它直接做",
+          "display": "198"
+        },
+        "left": {
+          "label": "你过目",
+          "display": "54",
+          "sub": "调整 0 · 拒绝 0"
+        }
+      },
+      "sentiment": {
+        "counts": {
+          "praise": 0,
+          "criticism": 0
+        }
+      }
+    },
+    {
+      "id": "work",
+      "title": "项目",
+      "projects": [
+        {
+          "name": "frinight",
+          "alias": "项目 A",
+          "turnsDisplay": "182",
+          "display": "62%"
+        },
+        {
+          "name": "paper-notes",
+          "alias": "项目 B",
+          "turnsDisplay": "63",
+          "display": "22%"
+        },
+        {
+          "name": "little-tools",
+          "alias": "项目 C",
+          "turnsDisplay": "48",
+          "display": "16%"
+        }
+      ],
+      "highlights": [
+        {
+          "id": "longest",
+          "display": "1.7 小时"
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "title": "画像",
+      "persona": {
+        "id": "delegator",
+        "name": "甩手掌柜",
+        "taglineShort": "方向你来定，执行交给它。",
+        "tagline": "你把方向盘交出去，只在关键时刻踩一脚刹车。"
+      },
+      "wish": {
+        "text": "下周继续放手，让它多跑两步。",
+        "storageKey": "frinight.wish.demo.2026-11-14"
+      }
+    }
+  ],
+  "share": {
+    "v": 1,
+    "brand": "FriNight",
+    "period": "11月14日 – 11月20日",
+    "generatedDate": "2026-11-20",
+    "demo": true,
+    "hero": {
+      "value": 293,
+      "display": "293",
+      "label": "个回合"
+    },
+    "stats": [
+      {
+        "key": "sessions",
+        "label": "会话",
+        "display": "24"
+      },
+      {
+        "key": "tokens",
+        "label": "Tokens",
+        "display": "562 万"
+      },
+      {
+        "key": "autoApproveRate",
+        "label": "自动放行",
+        "display": "79%"
+      },
+      {
+        "key": "cost",
+        "label": "估算花费",
+        "display": "$6.01"
+      }
+    ],
+    "topTasks": [
+      {
+        "label": "写代码",
+        "display": "46%"
+      },
+      {
+        "label": "阅读翻译",
+        "display": "17%"
+      },
+      {
+        "label": "办公文档",
+        "display": "17%"
+      }
+    ],
+    "persona": {
+      "id": "delegator",
+      "name": "甩手掌柜",
+      "tagline": "你把方向盘交出去，只在关键时刻踩一脚刹车。"
+    },
+    "wish": {
+      "text": "下周继续放手，让它多跑两步。"
+    }
+  },
+  "privacy": {
+    "projectNameHashes": [
+      "3c6aa45b818976e55d5563c355eb91cffa34e83573a16882c9b0250ef9d581ad",
+      "9a230a8e79dfaaffbb8bc68c409fd0ce5c9be49d6de4399d207276487e8989d6",
+      "fb7e014323e84378acc60e7ce327c7644fc1baa03dba736ed56b4aa866766a44"
+    ]
+  },
+  "metrics": {
+    "sources": [
+      {
+        "id": "claude",
+        "label": "Claude Code",
+        "sessions": 18,
+        "turns": 252,
+        "tokens": 5090400
+      },
+      {
+        "id": "codex",
+        "label": "Codex",
+        "sessions": 6,
+        "turns": 41,
+        "tokens": 524800
+      }
+    ],
+    "scale": {
+      "turns": 293,
+      "slashCommands": 0,
+      "sessions": 24,
+      "subagentRuns": 0,
+      "toolCalls": 293,
+      "toolErrors": 0
+    },
+    "usage": {
+      "input": 425400,
+      "cacheRead": 4905000,
+      "cacheWrite": 50400,
+      "output": 234400,
+      "tokens": 5615200,
+      "tokensNoCache": 659800,
+      "cacheHitRate": 92
+    },
+    "cost": {
+      "usd": 6.0089,
+      "pricedTokenShare": 1,
+      "confidence": "中",
+      "partial": false,
+      "displayable": true,
+      "models": [
+        {
+          "raw": "claude-sonnet-4-5-20250929",
+          "normalized": "claude-sonnet-4-5",
+          "matchedKey": "claude-sonnet-4-5",
+          "priceMatch": "exact",
+          "tokens": 5090400,
+          "usd": 5.481
+        },
+        {
+          "raw": "gpt-5",
+          "normalized": "gpt-5",
+          "matchedKey": "gpt-5",
+          "priceMatch": "exact",
+          "tokens": 524800,
+          "usd": 0.5279
+        }
+      ],
+      "unpricedModels": [],
+      "notes": [
+        "claude-sonnet-4-5-20250929 未区分缓存写入时长，按 5m 价格估算"
+      ]
+    },
+    "rhythm": {
+      "activeMs": 85020000,
+      "activeDays": 6,
+      "nightShare": 0,
+      "peakHour": 11,
+      "latest": {
+        "occurredAt": "2026-11-17T10:35:00.000Z",
+        "localDate": "2026-11-17",
+        "workday": "2026-11-17",
+        "display": "18:35",
+        "period": "傍晚",
+        "timezone": "Asia/Shanghai",
+        "taskId": "coding",
+        "sessionTurns": 8
+      }
+    },
+    "tasks": {
+      "taxonomyVersion": "v1",
+      "classifiedSessions": 24,
+      "items": [
+        {
+          "id": "coding",
+          "label": "写代码",
+          "sessions": 11,
+          "turns": 198,
+          "share": 45.8,
+          "confidence": {
+            "高": 11,
+            "中": 0,
+            "低": 0
+          }
+        },
+        {
+          "id": "reading",
+          "label": "阅读翻译",
+          "sessions": 4,
+          "turns": 32,
+          "share": 16.7,
+          "confidence": {
+            "高": 4,
+            "中": 0,
+            "低": 0
+          }
+        },
+        {
+          "id": "office",
+          "label": "办公文档",
+          "sessions": 4,
+          "turns": 29,
+          "share": 16.7,
+          "confidence": {
+            "高": 4,
+            "中": 0,
+            "低": 0
+          }
+        },
+        {
+          "id": "discussion",
+          "label": "讨论",
+          "sessions": 2,
+          "turns": 14,
+          "share": 8.3,
+          "confidence": {
+            "高": 2,
+            "中": 0,
+            "低": 0
+          }
+        },
+        {
+          "id": "writing",
+          "label": "写作",
+          "sessions": 2,
+          "turns": 14,
+          "share": 8.3,
+          "confidence": {
+            "高": 0,
+            "中": 2,
+            "低": 0
+          }
+        },
+        {
+          "id": "other",
+          "label": "其他",
+          "sessions": 1,
+          "turns": 6,
+          "share": 4.2,
+          "confidence": {
+            "高": 0,
+            "中": 0,
+            "低": 1
+          }
+        }
+      ]
+    },
+    "tools": {
+      "byCategory": [
+        {
+          "cat": "edit",
+          "count": 198
+        },
+        {
+          "cat": "shell",
+          "count": 35
+        },
+        {
+          "cat": "read",
+          "count": 32
+        },
+        {
+          "cat": "search",
+          "count": 28
+        }
+      ]
+    },
+    "collaboration": {
+      "available": true,
+      "scope": "claude-only",
+      "labels": {
+        "default": 198,
+        "accept": 54,
+        "modify": 0,
+        "reject": 0
+      },
+      "D": 252,
+      "blockedByRule": 0,
+      "editResults": 198,
+      "autoApproveRate": 78.6,
+      "approvalRate": 100,
+      "modifyRate": 0,
+      "rejectRate": 0,
+      "lowSample": {
+        "auto": false,
+        "approval": false,
+        "modify": false,
+        "reject": false
+      },
+      "interrupts": 0,
+      "interruptRatePer100": 0,
+      "approvalRequests": 0
+    },
+    "sentiment": {
+      "total": 293,
+      "praise": 0,
+      "criticism": 0,
+      "neutral": 293,
+      "praiseRate": 0,
+      "criticismRate": 0,
+      "neutralRate": 100,
+      "lowSample": false
+    },
+    "projects": {
+      "count": 3,
+      "items": [
+        {
+          "alias": "项目 A",
+          "sessions": 9,
+          "turns": 182,
+          "share": 62.1
+        },
+        {
+          "alias": "项目 B",
+          "sessions": 8,
+          "turns": 63,
+          "share": 21.5
+        },
+        {
+          "alias": "项目 C",
+          "sessions": 7,
+          "turns": 48,
+          "share": 16.4
+        }
+      ]
+    },
+    "longestSession": {
+      "activeMs": 6180000,
+      "display": "1.7 小时",
+      "turns": 21,
+      "toolCalls": 21
+    },
+    "persona": {
+      "id": "delegator",
+      "basis": [
+        "自动放行 79%",
+        "198 次操作没打扰你"
+      ],
+      "candidates": [
+        {
+          "id": "delegator",
+          "score": 78.6
+        }
+      ]
+    },
+    "wish": {
+      "options": [
+        "下周继续放手，让它多跑两步。",
+        "希望它下周也别让我踩刹车。",
+        "权限给你了，下周别辜负我。"
+      ],
+      "index": 0
+    },
+    "summary": {
+      "mode": "titles",
+      "latestActivity": "titles",
+      "latestDetail": "facts",
+      "pie": [
+        "titles",
+        "titles",
+        "titles",
+        "titles",
+        "titles",
+        "titles"
+      ]
+    },
+    "quality": {
+      "turns": "近似",
+      "tokens": "近似",
+      "collaboration": "精确",
+      "activeTime": "近似",
+      "cost": "估算",
+      "tasks": "推断",
+      "sentiment": "推断"
+    },
+    "notes": [
+      "花费按公开价格估算，不是账单。",
+      "授权数据仅来自 Claude Code；Codex 不记录审批结果。",
+      "任务类型与情绪为规则推断。",
+      "活动摘要来自会话标题，只在本地页面显示。",
+      "Claude Code 默认只保留约 30 天的会话记录（cleanupPeriodDays）。",
+      "按 Asia/Shanghai 统计：11月14日 – 11月20日"
+    ],
+    "warnings": {
+      "parseErrors": 0,
+      "unknown": 0,
+      "timezoneFallbacks": 0,
+      "ambiguous": 0,
+      "nonexistent": 0
+    }
+  }
+}

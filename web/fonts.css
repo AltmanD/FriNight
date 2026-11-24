@@ -1,0 +1,15 @@
+/* Self-hosted SIL Open Font License families; licenses in web/fonts. */
+@font-face {
+  font-family: 'Manrope';
+  src: url('./fonts/manrope-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FriNight Sans';
+  src: url('./fonts/noto-sans-sc-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}

@@ -1,0 +1,56 @@
+{
+  "v": 1,
+  "brand": "FriNight",
+  "period": "11月14日 – 11月20日",
+  "generatedDate": "2026-11-20",
+  "demo": true,
+  "hero": {
+    "value": 293,
+    "display": "293",
+    "label": "个回合"
+  },
+  "stats": [
+    {
+      "key": "sessions",
+      "label": "会话",
+      "display": "24"
+    },
+    {
+      "key": "tokens",
+      "label": "Tokens",
+      "display": "562 万"
+    },
+    {
+      "key": "autoApproveRate",
+      "label": "自动放行",
+      "display": "79%"
+    },
+    {
+      "key": "cost",
+      "label": "估算花费",
+      "display": "$6.01"
+    }
+  ],
+  "topTasks": [
+    {
+      "label": "写代码",
+      "display": "46%"
+    },
+    {
+      "label": "阅读翻译",
+      "display": "17%"
+    },
+    {
+      "label": "办公文档",
+      "display": "17%"
+    }
+  ],
+  "persona": {
+    "id": "delegator",
+    "name": "甩手掌柜",
+    "tagline": "你把方向盘交出去，只在关键时刻踩一脚刹车。"
+  },
+  "wish": {
+    "text": "下周继续放手，让它多跑两步。"
+  }
+}

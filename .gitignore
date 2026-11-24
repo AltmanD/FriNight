@@ -1,0 +1,11 @@
+node_modules/
+.demo/
+frinight-report.json
+frinight-share.json
+.review/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+*.tgz

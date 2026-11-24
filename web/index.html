@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#FEFDF8">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="FriNight，你和 Agent 的这一周。">
+    <title>FriNight · 这一周</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="stylesheet" href="./fonts.css">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./layout.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#story">跳到周报</a>
+    <h1 class="sr-only" id="report-title">FriNight · 这一周</h1>
+    <nav id="progress" class="progress-rail" aria-label="场景导航"></nav>
+    <main id="story" class="story" tabindex="-1" aria-labelledby="report-title">
+      <div class="loading-state" role="status"><span class="wordmark">FriNight</span></div>
+    </main>
+    <p id="status" class="toast" role="status" aria-live="polite"></p>
+    <noscript><p class="noscript">请启用 JavaScript 查看周报。</p></noscript>
+  </body>
+</html>
