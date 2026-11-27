@@ -86,7 +86,7 @@ async function doctor(o) { const d = sources(o); const lines = ['frinight doctor
             count = (await discover([dir], [])).length;
         }
         catch { }
-        lines.push(label + ' ' + dir, '  ' + count + ' 个会话文件');
+        lines.push(label + ' ' + dir, '  ' + count + ' 个记录文件（含历史会话、子代理及元数据）');
         if (label === 'Claude Code') {
             let days;
             try {

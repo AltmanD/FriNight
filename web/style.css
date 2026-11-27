@@ -79,6 +79,7 @@ ul, ol { list-style: none; padding: 0; }
 .metric-sentence .num { font-size: clamp(27px, 7cqw, 38px); line-height: 1.2; color: var(--accent); }
 .scene-scale .sentence-list { margin-top: 6px; }
 .scene-scale .scene-title { margin-bottom: -6px; }
+.scale-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
 
 .scene-rhythm .scene-content { align-items: center; gap: 48px; }
 .time-dial { position: relative; width: min(100%, 350px); aspect-ratio: 1; }

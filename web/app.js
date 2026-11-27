@@ -34,14 +34,16 @@ function announce(message) {
 function scale(scene, id) {
   const stats = Object.fromEntries((scene.stats || []).map(stat => [stat.key, stat]));
   const line = (stat, before, after = '') => stat
-    ? `<p class="metric-sentence"><span>${before}</span>${number(stat.display.replace(/^约\s*/, ''))}<span>${esc(stat.unit || '')}${after}</span></p>` : '';
+    ? `<p class="metric-sentence"><span>${esc(before)}</span>${number(stat.display.replace(/^约\s*/, ''))}<span>${esc(stat.unit || '')}${after}</span></p>` : '';
   return `<h2 class="scene-title" id="${id}">这一周</h2>
     <div class="hero-line"><strong class="hero-number num">${esc(scene.hero?.display || '—')}</strong><span class="hero-unit">${esc(scene.hero?.unit || '个回合')}</span></div>
     <div class="sentence-list">
-      ${line(stats.sessions, '本周共开了', '个会话')}
+      ${line(stats.sessions, '本周活跃主会话', '个')}
       ${line(stats.toolCalls, '调用了', '次工具')}
       ${line(stats.tokens, '消耗了', ' Tokens')}
-      ${line(stats.cost, '估算花费')}
+      ${line(stats.cost, stats.cost?.label || '估算花费')}
+      ${stats.cost?.detail ? `<p class="scale-note">${esc(stats.cost.detail)}</p>` : ''}
+      ${scene.sessionNote ? `<p class="scale-note">${esc(scene.sessionNote)}</p>` : ''}
     </div>`;
 }
 

@@ -115,8 +115,12 @@ export function buildMetrics({ scan, range, timezone = range.timezone, options =
     const notes = [];
     if (cost.displayable)
         notes.push('花费按公开价格估算，不是账单。');
-    if (usage.tokens && !cost.displayable)
-        notes.push('部分模型暂无报价，花费未展示。可以用 --pricing 补充价格。');
+    if (cost.displayable && cost.partial)
+        notes.push('花费仅含已计价用量，覆盖 ' + Math.round(cost.pricedTokenShare * 100) + '% Tokens；未计价部分可以用 --pricing 补充价格。');
+    if (usage.tokens && cost.usd === null)
+        notes.push('这些模型或用量暂无报价，无法估算花费。可以用 --pricing 补充价格。');
+    if (scale.sessions)
+        notes.push('会话数统计最近 7 天活跃的主会话；子代理和审核线程并入父会话。');
     if (scale.turns && !usage.tokens)
         notes.push('这些会话没有记录 token 用量，可能来自较旧的客户端版本。');
     if (sources.length > 1)

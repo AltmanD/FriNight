@@ -79,7 +79,7 @@ node bin/frinight.js doctor                  # 检查数据目录和记录数量
 node bin/frinight.js --help
 ```
 
-没有本机会话、只想体验界面时，运行 `npm run demo`；Windows PowerShell 可用 `npm.cmd run demo`。演示使用合成数据。已在 Linux 上实机验证；Windows 和 macOS 的步骤依据跨平台实现提供，尚未完成实机验收。
+没有本机会话、只想体验界面时，运行 `npm run demo`；Windows PowerShell 可用 `npm.cmd run demo`。演示使用合成数据。已在 Linux 和 Windows 10 / Edge 上使用本机数据验证启动与主要功能；Windows 验证范围及结果见 [实机验证记录](docs/windows-validation.md)。macOS 尚未完成实机验收。
 
 ## 数据与显示
 
@@ -91,9 +91,13 @@ node bin/frinight.js --help
 node bin/frinight.js --timezone Asia/Hong_Kong
 ```
 
+页面的会话数是最近 7 天有活动的去重主会话，包含更早建立、这周继续使用的会话。子代理和内部审核线程并入父会话，不增加主会话数；任务比例按本周有人类输入的主会话数计算。`doctor` 显示所有历史记录文件数，包含子代理和元数据文件，不能直接与本周主会话数比较。
+
+报告是启动时扫描的快照。需要读取后续新增的会话时，按 Ctrl+C 停止后重新运行默认启动命令；网页刷新和 `view` 使用已有快照。
+
 会话标题默认经过清洗后用于本地活动摘要。`--summary facts` 只使用统计句；`--redact` 会锁定项目别名、跳过标题读取，并强制使用统计句。对话原文只在内存中用于分类和情绪判断，不写入报告。分享数据由独立白名单生成，不含这些本地摘要。
 
-Claude Code 通常只保留约 30 天记录，具体由 `cleanupPeriodDays` 决定。Codex 不记录审批结果，协作页使用审批请求与打断次数。没有记录 token 用量或价格覆盖不足时，会省略对应统计句；终端会说明原因。
+Claude Code 通常只保留约 30 天记录，具体由 `cleanupPeriodDays` 决定。Codex 不记录审批结果，协作页使用审批请求与打断次数。没有记录 token 用量时省略 Tokens 句；有已计价金额就展示花费，价格覆盖不完整时标注「部分估算花费」和用量覆盖率。所有用量均无报价时无法估算，终端会说明原因。
 
 内置六家官方 API 价格快照：OpenAI、Claude、DeepSeek、Kimi、GLM 和 MiniMax，核对日期为 2026-11-24。完整价目、官方来源和估算口径见 [价格说明](docs/pricing.md)。人民币报价单独存放供后续使用，不混入美元总额。
 
@@ -105,7 +109,7 @@ Claude Code 通常只保留约 30 天记录，具体由 `cleanupPeriodDays` 决�
 }
 ```
 
-使用 `--pricing prices.json` 加载。未知模型保持未计价，系列回退价格会在终端和报告内部指标中明确标注。
+使用 `--pricing prices.json` 加载。模型名中的 `-azure` 部署后缀使用对应基础模型的标准 API 价，地域或代理费率可在覆盖表中单独指定。未知模型保持未计价，系列回退价格会在终端和报告内部指标中明确标注。
 
 ## 演示与验证
 

@@ -34,3 +34,25 @@ test('browser sensitive checks exactly match generator and project hashes block 
     assert.match(code, /tokens: \['消耗了', 'Tokens'\]/);
     assert.match(code, /toolCalls: \['调用了', '次工具'\]/);
 });
+test('partial cost and active session scope are explicit in the report, webpage and share data', async () => {
+    const render = await appRenderer();
+    const report = buildReport({ scan: {
+        sessions: [{ id: 's', source: 'codex' }], warnings: {},
+        events: [
+            { k: 'prompt', text: '讨论' },
+            { k: 'usage', model: 'gpt-5', usage: { input: 200000 } },
+            { k: 'usage', model: 'unknown', usage: { input: 800000 } },
+        ].map(e => ({ t, sid: 's', src: 'codex', ...e })),
+    }, now });
+    assert.equal(report.metrics.cost.usd, .25);
+    assert.equal(report.metrics.cost.pricedTokenShare, .2);
+    assert.equal(report.metrics.cost.partial, true);
+    assert.equal(report.share.stats.find(s => s.key === 'cost').label, '部分估算花费');
+    assert.equal(report.share.stats.find(s => s.key === 'cost').display, '$0.25');
+    const html = render(report);
+    assert.match(html, /部分估算花费/);
+    assert.match(html, /覆盖 20% Tokens/);
+    assert.match(html, /本周活跃主会话/);
+    assert.match(html, /Codex 1；子代理和审核线程并入主会话/);
+    assert.match(report.metrics.notes.join('\n'), /仅含已计价用量/);
+});

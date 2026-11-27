@@ -14,8 +14,9 @@ export function buildView({ metrics: m, context = {}, range, timezone, now = Dat
     if (!empty && m.usage.tokens > 0)
         stats.push({ key: 'tokens', ...tokenFormat(m.usage.tokens) });
     if (!empty && m.cost.displayable)
-        stats.push({ key: 'cost', display: usd(m.cost.usd) });
-    const scenes = [{ id: 'scale', title: '规模', hero: { display: integer(turns), unit: '个回合' }, stats }];
+        stats.push({ key: 'cost', label: m.cost.partial ? '部分估算花费' : '估算花费', display: usd(m.cost.usd), ...(m.cost.partial ? { detail: '仅含已计价用量，覆盖 ' + Math.round(m.cost.pricedTokenShare * 100) + '% Tokens。' } : {}) });
+    const sessionNote = empty ? null : [...(m.sources || []).map(s => s.label + ' ' + integer(s.sessions)), '子代理和审核线程并入主会话'].join('；') + '。';
+    const scenes = [{ id: 'scale', title: '规模', hero: { display: integer(turns), unit: '个回合' }, stats, sessionNote }];
     const sessionSource = context.sessions || context.sessionStats || context.perSession || [];
     const sessions = sessionSource instanceof Map ? [...sessionSource.values()] : sessionSource;
     m.summary = { mode, latestActivity: 'facts', latestDetail: 'facts', pie: [] };

@@ -7,7 +7,7 @@ export function normalizeModel(value) {
     let previous;
     do {
         previous = key;
-        key = key.replace(/(?:-(?:official|latest|preview|exp|beta)|\[1m\]|[@:].*|-\d{8}|-\d{4}-\d{2}-\d{2})$/, '');
+        key = key.replace(/(?:-(?:official|latest|preview|exp|beta|azure)|\[1m\]|[@:].*|-\d{8}|-\d{4}-\d{2}-\d{2})$/, '');
         if (key.startsWith('claude-')) key = key.replace(/-v\d+$/, '');
     } while (key !== previous);
     key = key.replaceAll('.', '-').replace(/^claude-([0-9]+(?:-[0-9]+)*)-(opus|sonnet|haiku|fable|mythos)$/, 'claude-$2-$1');
@@ -140,5 +140,5 @@ export function buildCost(events, overrides) {
         approx ||= ['prefix', 'family-fallback'].includes(priceMatch);
         models.push({ raw, normalized, matchedKey, priceMatch, tokens, usd: group.pricedTokens ? Math.round(group.usd * 1e4) / 1e4 : null });
     }
-    return { usd: priced ? Math.round(usd * 1e4) / 1e4 : null, pricedTokenShare: total ? priced / total : 0, confidence: !priced ? null : fallback / total > .5 ? '低' : approx ? '中' : '高', partial: unpricedModels.length > 0, displayable: total > 0 && priced / total >= .9 && usd > 0, models, unpricedModels, notes };
+    return { usd: priced ? Math.round(usd * 1e4) / 1e4 : null, pricedTokenShare: total ? priced / total : 0, confidence: !priced ? null : fallback / total > .5 ? '低' : approx ? '中' : '高', partial: unpricedModels.length > 0, displayable: priced > 0 && usd > 0, models, unpricedModels, notes };
 }

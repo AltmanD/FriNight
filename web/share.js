@@ -103,7 +103,7 @@ async function render(data, wish) {
     {text:data.hero.label, size:40},
   ], 78, 482, 914, 30);
 
-  const phrasing = { sessions: ['本周共开了', '个会话'], tokens: ['消耗了', 'Tokens'], autoApproveRate: ['自动放行', '的操作'], cost: ['估算花费', ''], toolCalls: ['调用了', '次工具'], activeTime: ['活跃时长', ''] };
+  const phrasing = { sessions: ['本周活跃主会话', '个'], tokens: ['消耗了', 'Tokens'], autoApproveRate: ['自动放行', '的操作'], toolCalls: ['调用了', '次工具'], activeTime: ['活跃时长', ''] };
   data.stats.forEach((stat, index) => {
     const y = 688 + index * 102;
     const [prefix, suffix] = phrasing[stat.key] || [stat.label, ''];
@@ -113,6 +113,8 @@ async function render(data, wish) {
       {text:suffix, size:31},
     ], 88, y, 904);
   });
+  if (data.stats.some(stat => stat.key === 'cost' && stat.label === '部分估算花费'))
+    fit(ctx, '仅含已计价用量', 88, 1041, 22, 904, palette.muted);
 
   line(ctx, 1060);
   fit(ctx, '这周在做什么', 88, 1131, 31, 904, palette.muted);

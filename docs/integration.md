@@ -473,10 +473,10 @@ result = 去重后按字典序排列的 hash 数组
 
 | key | 前缀 | 后缀 | 示例 |
 | --- | --- | --- | --- |
-| `sessions` | 本周共开了 | 个会话 | 本周共开了 **24** 个会话 |
+| `sessions` | 本周活跃主会话 | 个 | 本周活跃主会话 **24** 个 |
 | `tokens` | 消耗了 | Tokens | 消耗了 **2050 万** Tokens |
 | `autoApproveRate` | 自动放行 | 的操作 | 自动放行 **85%** 的操作 |
-| `cost` | 估算花费 | — | 估算花费 **$41.29** |
+| `cost` | `stat.label`（估算花费或部分估算花费） | — | 估算花费 **$41.29**；部分计价时图下注明仅含已计价用量 |
 | `toolCalls` | 调用了 | 次工具 | 调用了 **1,862** 次工具 |
 | `activeTime` | 活跃时长 | — | 活跃时长 **21.5 小时** |
 | 其他（含 `activeDays`） | `stat.label` | — | 活跃天数 **6 天** |
@@ -662,7 +662,7 @@ result = 去重后按字典序排列的 hash 数组
 
 | 内容 | 写在哪 | 生成端给什么 |
 | --- | --- | --- |
-| 句式框架（「本周共开了…个会话」等） | 页面：`app.js` 的 `scale()`、`together()`、`work()`；分享图：`share.js` 的 `phrasing` 表 | 只给数字字符串与单位 |
+| 句式框架（「本周活跃主会话…个」等） | 页面：`app.js` 的 `scale()`、`together()`、`work()`；分享图：`share.js` 的 `phrasing` 表 | 给数字字符串、单位与花费范围文案 |
 | 数字格式（千分位、万 / 亿、`$`、`%`、时长） | 生成端视图层，规则见 C §1.2 | `display`（字符串）、`unit` |
 | 「约」字 | 页面与分享图都会去掉 `display` 开头的「约」 | 生成端不再输出「约」（C §4.4） |
 | Tokens | 页面：`display` 与 `unit` 分开（`"2050"` + `"万"`）；分享图：只有 `display` | 页面用两个字段；分享图合成一个字符串 `"2050 万"`（C §9.2） |
@@ -840,7 +840,7 @@ result = 去重后按字典序排列的 hash 数组
 | `test/paths.test.js` | `C:\Users\A\code\Demo` 与 `c:/users/a/code/demo/` 同键；`\\srv\share\x` → `//srv/share/x`；`/Users/a/Demo` 与 `/Users/a/demo` 同键；`/home/a/demo` 与 `/home/a/Demo` 不同键；以上断言在 Windows、macOS、Linux 上运行结果相同（规则只看字符串，§6.2）；空 `cwd` → 「未知项目」 |
 | `test/adapters.test.js` | 合成 Claude / Codex 会话的事件数量与类型；`/clear` 不计回合、`/review 看下 PR` 计回合；Codex `input − cached` 拆分；四标签互斥与优先级；最后一条 `ai-title` 生效；`session_index.jsonl` 同 `id` 取最后一行；无偏移时间计入 `timezoneFallbacks`；无偏移时间配 `world_state` 时区时按该时区解释、且不改变目标时区；Codex 子代理 fixture（`thread_source: "subagent"`，带 `forked_from_id` 重放的父会话 prompt 与工具调用）：重放部分不产生事件，子代理自身的工具与 token 并入父会话，`subagentRuns` +1，父会话回合数不变；同一 turn 内 `response_item.message`、`event_msg.user_message`、`item_completed(UserMessage)` 三份记录只算 1 个回合，不同 turn 的两次「继续」算 2 个；一次 `exec` 调用里含 3 条 `tools.exec_command`（`cat`、`rg`、`npm test`）→ 3 次 `tool`，`cat` 依次为 `read`、`search`、`shell`；Codex `token_count` 带 `cache_write_input_tokens` 时进入 `cacheWrite` 桶；命令文本里出现 `report.pptx` → 该会话记一次 `pptx` 扩展名，事件里不保留命令文本和文件名（C §2.3）；Codex `local_shell_call` 的 `action.command` 为 `["bash", "-lc", "pandoc a.md -o b.docx"]` → 命令族 `pandoc`，`officeExts` 含 `docx`；Claude 用 Read 打开 `a.docx` → `officeExts` 含 `docx`；命令文本 `pandoc "季度 汇报.md" -o "季度 汇报.pptx"`（带引号、含空格）→ `officeExts` 含 `pptx`；以上 `shell` 事件的 `ext` 都为空；命令映射与扩展名边界（C §2.3）：Codex `npm test 2>&1 | tail -20` → `shell`；`echo x > a.md` → `edit`，`ext` 为 `md`；`sed -i s/a/b/ src/x.ts` → `edit`，`ext` 为 `ts`；`pandoc a.md > b.docx` → `edit`，`ext` 为 `docx`，`officeExts` 含 `docx`；`ls *.pptx` → `search`，`officeExts` 含 `pptx`；`pandoc a.md -o=b.docx` 与 `cat REPORT.DOCX` → `officeExts` 含 `docx`（转小写）；一次 `apply_patch` 同时改 `src/a.ts` 与 `docs/b.xlsx` → 1 次 `tool`，`ext` 为 `ts`，`officeExts` 含 `xlsx`；`exec` 内层 `tools.exec_command({cmd: c})`（变量）→ 命令族为空，`cat = shell`；`["powershell.exe", "-Command", "pandoc a.md -o b.docx"]` 与 `cmd /c pandoc a.md -o b.docx` → 命令族 `pandoc` |
 | `test/metrics.test.js` | 与 C §11.2 自洽的数值；`D < 5` 时 `autoApproveRate` 标 `lowSample`；`turns = 0` 时 `interruptRatePer100 = null`；最大余数法（C §1.3）：11 / 4 / 4 / 2 / 2 / 1 → 46 / 17 / 17 / 8 / 8 / 4，1 / 1 / 1 → 34 / 33 / 33（余数并列按列表顺序）；人格 `reviewer`：`D = 3`、`turns = 20`、`criticismRate = 12` 时触发，`D = 3`、`criticismRate = 5`、`rejectRate = 20` 时不触发（C §8.2）；分类（C §5.1）：最高分 2 归该类且置信度低，最高分 1 归「其他」；以下用例逐条断言类别：「帮我修复登录报错」+ 3 次 `ts` 文件 `edit` → 写代码（高）；「翻译这篇文档，保存成 md」+ 1 次 `md` 文件 `edit` → 阅读翻译（高，翻译优先）；「修复翻译文件里的报错」+ 3 次 `json` 文件 `edit` → 写代码（有代码类文件的 `edit`，翻译优先不生效，照常打分：写代码 6 分、阅读翻译 3 分）；「Translate this doc into Chinese」与「Need a translation of this page」、都没有 `edit` → 阅读翻译（高，翻译优先，`translat` 开头的英文词都算）；没有关键词、没有工具调用 → 讨论（低）；Claude 会话，没有关键词，3 次命令族为 `git` 的 Bash 调用 → 其他；「做一份季度汇报 PPT」+ 命令文本里出现 `.pptx` → 办公文档；「润色这篇周报」+ 1 次 `md` 文件 `edit` → 写作；进入过计划模式、`edit = 0`、命中「方案」→ 讨论；最高分并列（C §5.1 的两步）：「看看这个报错」+ 1 次 `ts` 文件 `edit` + 2 次 `read` → 写代码 3 分、阅读翻译 3 分，会话里有代码类文件的 `edit`，归写代码（中）；进入过计划模式、5 次 `read` + 3 次 `search`、没有关键词 → 讨论 3 分、阅读翻译 3 分，没有代码类文件的 `edit`，按"办公文档 ＞ 写作 ＞ 讨论 ＞ 阅读翻译 ＞ 写代码"归讨论（中）；「做个表格对比一下」+ 3 次命令族为 `git` 的 Bash 调用 → 办公文档 3 分、阅读翻译 3 分，归办公文档（中）。关键词匹配：「帮我做一份 PPT」命中办公文档的 `ppt`（英文不分大小写）；「修复报错并重构接口」命中写代码 4 个关键词，关键词分为 4（上限）。跨周期的会话只取周期内的前 3 条 prompt 参与分类，周期外的 `tool` 事件上的办公文档扩展名不让「办公文件」信号成立 |
-| `test/pricing.test.js` | C §4.5 示例 A（$8.93）、B（$0.85，以及错误口径 $1.85 不出现）、C（`unpriced`）；占比 <90% 时 `displayable = false`；回退部分 token 占比 >50% 时 `confidence = "低"`（C §11.2 为 55%）；带 `cache_write_input_tokens` 的 Codex 用例按 `cacheWrite` 价格计价；95% `exact` + 5% `my-local-llama` → `displayable = true`、金额为已计价部分、`confidence = "高"`、`partial = true`、`cost.notes` 含「my-local-llama 暂无报价，未计入花费」；全部未计价 → `confidence = null`、`displayable = false` |
+| `test/pricing.test.js` | 官方价格与模型渠道后缀匹配；`-azure` 对应基础模型价并保留原始名称覆盖；覆盖不足 90% 时仍展示已计价金额，`partial = true`；回退占比 >50% 时 `confidence = "低"`；缓存桶、长上下文按请求计价；未知模型不编造价格，全部未计价时 `confidence = null`、`displayable = false` |
 | `test/summary.test.js` | C §7.2、§7.3 每个模板一条用例；标题含 `/home/a/app/src`、`https://`、`sk-`、邮箱时退回 L0；「前端/后端/联调」（2 个 `/`）退回 L0，「前端/后端」（1 个 `/`）通过；「整理 akia 笔记」通过（密钥片段按原文大小写匹配）；同一类别里两个会话清洗后标题相同 → 只用一次，不出现「包括「X」和「X」」；回合数相同的两个会话按最后一个回合较近者在前；`--redact` 时不调用标题读取函数 |
 | `test/view.test.js` | 场景快照：正常周、空周（只有 `scale`、`you`，`hero.display === "0"`，`share === null`）、只有 Codex（`ratio === null`、`split.left.label === "你打断它"`；`turns < 10` 时 `split.left.sub === "共 {turns} 个回合"`；`turns = 0` 且有审批请求时只有 `split.right`，没有 `split.left` 与 `sentiment`）、`tokens = 0`（无 Tokens 句）、花费不可展示、`1 ≤ D < 5`、`turns < 10`、单项目（一行 100%）、6 类齐全（6 片，占比合计 100%，「其他」在最后）、会话数并列（阅读翻译 4、办公文档 4 → 阅读翻译在前）、「其他」会话最多（其他 5、写代码 3 → 「其他」仍在最后）、有事件无回合（只有 `scale`、`you`，以及有内容时的 `together`；没有 `rhythm`、`tasks`、`work`；人格 `steady`；`share === null`）；每个快照里所有 `display` 都是字符串，`split.left.sub` 非空，不含 §3.4 的字段 |
 | `test/share.test.js` | 隐私泄漏断言，见下 |

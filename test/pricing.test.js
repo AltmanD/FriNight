@@ -7,11 +7,13 @@ test('normalizes provider, snapshot and deployment names without losing model ve
     assert.equal(normalizeModel('anthropic/claude-3-5-sonnet-20241022-v1:0'), 'claude-sonnet-3-5');
     assert.equal(normalizeModel('claude-opus-4.1-latest'), 'claude-opus-4-1');
     assert.equal(normalizeModel('deepseek/deepseek-v4'), 'deepseek-v4');
+    assert.equal(normalizeModel('openai/gpt-6.1-sol-azure-preview'), 'gpt-6-1-sol');
     for (const [raw, key] of [
         ['openai/gpt-6.2-astra', 'gpt-6-2-astra'], ['moonshot/kimi-k3.1-pro', 'kimi-k3-1-pro'],
         ['z-ai/GLM-5.3', 'glm-5-3'], ['MiniMax/MiniMax-M3.1-Flash', 'minimax-m3-1-flash'],
         ['deepseek/deepseek-v4-flash-vision-exp', 'deepseek-flash'],
         ['deepseek-v4-pro-0813', 'deepseek-v4-pro'], ['chat-latest', 'chat-latest'],
+        ['gpt-6.1-sol-azure', 'gpt-6-1-sol'], ['gpt-6-astra-azure', 'gpt-6-astra'],
     ]) assert.equal(matchPrice(raw).matchedKey, key, raw);
     assert.equal(matchPrice('deepseek-v4-flash').priceMatch, 'alias');
 });
@@ -21,7 +23,7 @@ test('named GPT tiers never fall back to cheaper base prices', () => {
     assert.equal(matchPrice('gpt-7-astra').matchedKey, 'gpt-6-2-astra');
     assert.equal(matchPrice('gpt-7-astra').priceMatch, 'family-fallback');
     assert.equal(matchPrice('gpt-7-sol').matchedKey, 'gpt-6-2-sol');
-    for (const name of ['gpt-4o3x', 'my-local-llama', 'gpt-6-mystery', 'gpt-5.3-codex-spark'])
+    for (const name of ['gpt-4o3x', 'my-local-llama', 'gpt-6-mystery', 'gpt-5.3-codex-spark', 'gpt-6.1-sol-mystery-azure'])
         assert.equal(matchPrice(name).priceMatch, 'unpriced', name);
     assert.equal(matchPrice('gpt-6-astra', loadPricing({ 'gpt-6-astra': { input: 1, output: 2 } })).priceMatch, 'override');
 });
@@ -97,16 +99,29 @@ test('custom USD overrides retain legacy optional cache behavior and accept expl
     assert.throws(() => loadPricing({ custom: { input: 1, output: 2, longContext: { aboveInputTokens: -1, input: 2, output: 3 } } }), /非负/);
 });
 
-test('coverage threshold and confidence disclose incomplete prices and peak assumptions', () => {
+test('partial estimates stay available below 90% coverage without pricing unknown models', () => {
     const c = buildCost([{ model: 'gpt-5', usage: { input: 950 } }, { model: 'my-local-llama', usage: { input: 50 } }]);
     assert.equal(c.displayable, true);
     assert.equal(c.partial, true);
     assert.equal(c.confidence, '高');
     assert.equal(c.notes.length, 1);
     const d = buildCost([{ model: 'gpt-5', usage: { input: 800 } }, { model: 'my-local-llama', usage: { input: 200 } }]);
-    assert.equal(d.displayable, false);
+    assert.equal(d.displayable, true);
+    assert.equal(d.pricedTokenShare, .8);
+    assert.equal(d.usd, .001);
+    assert.equal(d.partial, true);
+    assert.deepEqual(d.unpricedModels, ['my-local-llama']);
     const peak = buildCost([{ model: 'deepseek-flash', usage: { input: 1000 } }]);
     assert.equal(peak.confidence, '中');
     assert.match(peak.notes[0], /高峰/);
     assert.equal(buildCost([{ model: 'gpt-7-astra', usage: { input: 1000 } }]).confidence, '低');
+});
+
+test('Azure deployment suffix uses the same model API quote and preserves exact overrides', () => {
+    const usage = { input: 1000000, output: 1000000, cacheRead: 1000000, cacheWrite: 0 };
+    assert.equal(priceUsage('gpt-6.1-sol-azure', usage), priceUsage('gpt-6.1-sol', usage));
+    assert.equal(buildCost([{ model: 'gpt-6.1-sol-azure', usage }]).pricedTokenShare, 1);
+    const prices = loadPricing({ 'gpt-6.1-sol-azure': { input: 3, output: 12, cacheRead: .3, cacheWrite: 0 } });
+    assert.equal(matchPrice('gpt-6.1-sol-azure', prices).priceMatch, 'override');
+    assert.equal(priceUsage('gpt-6.1-sol-azure', usage, prices), 15.3);
 });

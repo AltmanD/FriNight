@@ -112,6 +112,13 @@ export async function parseCodexFile(file, acc) {
     let prevTotal = null;
     let sawTokenCount = false;
     const usageRecords = [];
+    function addPrompt(text, ts) {
+        if (sidechain || isInjectedUserText(text)) return;
+        const key = normalizeKey(text);
+        if (!key || (seenUser.has(key) && (hasTurns || Math.abs(ts - seenUser.get(key)) <= 5000))) return;
+        seenUser.set(key, ts);
+        acc.events.push({ k: 'prompt', t: ts, sid, src: 'codex', text, human: true });
+    }
     let stream;
     try {
         stream = fs.createReadStream(file, { encoding: 'utf8' });
@@ -152,8 +159,11 @@ export async function parseCodexFile(file, acc) {
                 // Only the file's first metadata record defines its identity.
                 if (ownId) continue;
                 ownId = p.id || p.session_id || sid;
-                parentSessionId = p.source?.subagent?.thread_spawn?.parent_thread_id || p.forked_from_id || null;
-                sidechain = p.thread_source === 'subagent' || !!p.source?.subagent?.thread_spawn?.parent_thread_id;
+                parentSessionId = p.source?.subagent?.thread_spawn?.parent_thread_id || p.parent_thread_id || p.forked_from_id || null;
+                // Codex also stores internal review threads as source.subagent.other
+                // (guardian_review), with their parent on the metadata itself.
+                // Their user-role messages are review context, never human turns.
+                sidechain = p.thread_source === 'subagent' || p.thread_source === 'guardian_review' || !!p.source?.subagent;
                 sid = sidechain ? (parentSessionId || ownId) : ownId;
                 boundary = Number.isInteger(p.subagent_history_start_ordinal) ? p.subagent_history_start_ordinal : null;
                 replay = sidechain;
@@ -195,15 +205,7 @@ export async function parseCodexFile(file, acc) {
                     const role = String(p.role || '');
                     const texts = extractTexts(p.content);
                     if (role === 'user' && !sidechain) {
-                        for (const text of texts) {
-                            if (isInjectedUserText(text))
-                                continue;
-                            const key = normalizeKey(text);
-                            if (!key || (seenUser.has(key) && (hasTurns || Math.abs(ts - seenUser.get(key)) <= 5000)))
-                                continue;
-                            seenUser.set(key, ts);
-                            acc.events.push({ k: 'prompt', t: ts, sid, src: 'codex', text, human: true });
-                        }
+                        for (const text of texts) addPrompt(text, ts);
                     }
                     else if (role === 'assistant') {
                         const text = texts.join('\n').trim();
@@ -308,14 +310,11 @@ export async function parseCodexFile(file, acc) {
                     continue;
                 }
                 if (p.type === 'user_message' && typeof p.message === 'string' && !sidechain) {
-                    const text = p.message;
-                    if (!isInjectedUserText(text)) {
-                        const key = normalizeKey(text);
-                        if (key && !(seenUser.has(key) && (hasTurns || Math.abs(ts - seenUser.get(key)) <= 5000))) {
-                            seenUser.set(key, ts);
-                            acc.events.push({ k: 'prompt', t: ts, sid, src: 'codex', text, human: true });
-                        }
-                    }
+                    addPrompt(p.message, ts);
+                    continue;
+                }
+                if (p.type === 'item_completed' && p.item?.type === 'UserMessage') {
+                    for (const text of extractTexts(p.item.content)) addPrompt(text, ts);
                     continue;
                 }
                 if (p.type === 'agent_message' && typeof p.message === 'string') {
