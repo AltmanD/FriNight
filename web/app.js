@@ -177,7 +177,7 @@ function work(scene, id) {
 
 function persona(scene, id) {
   const p = scene.persona || {id:'steady', name:'稳健搭子'};
-  const glyph = ['delegator','reviewer','craftsman','nightowl','cheerleader','steady','resting'].includes(p.id) ? p.id : 'steady';
+  const glyph = ['delegator','reviewer','craftsman','nightowl','cheerleader','deepdiver','multitasker','reader','steady','resting'].includes(p.id) ? p.id : 'steady';
   return `<div class="persona-block"><svg class="persona-glyph" viewBox="0 0 80 80" aria-hidden="true"><use href="./glyphs.svg#glyph-${glyph}"></use></svg>
       <p class="persona-kicker">这周的你是</p><h2 class="persona-name" id="${id}">${esc(p.name)}</h2>
       ${p.taglineShort ? `<p class="persona-tagline">${esc(p.taglineShort)}</p>` : ''}</div>

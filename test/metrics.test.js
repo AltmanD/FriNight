@@ -47,6 +47,35 @@ test('reviewer criticism independent of low-sample rejection', () => {
     assert.equal(buildPersona(x).id, 'reviewer');
     assert.equal(buildPersona({ ...x, criticismRate: 5 }).id, 'steady');
 });
+test('weekly activity selects the new personas through the report and share pipeline', () => {
+    function reportFor(counts, directories, text) {
+        const sessions = counts.map((_, i) => ({ id: String(i), source: 'codex', cwd: directories[i] }));
+        const events = counts.flatMap((count, i) => Array.from({ length: count }, () =>
+            event('prompt', { sid: sessions[i].id, text })));
+        return buildReport({ scan: { sessions, events }, now });
+    }
+    const cases = [
+        [[20], ['/a'], '讨论方案', 'deepdiver', true],
+        [[19], ['/a'], '讨论方案', 'steady', false],
+        [[5, 5, 5], ['/a', '/b', '/c'], '讨论方案', 'multitasker', false],
+        [[5, 5, 5], ['/a', '/b', ''], '讨论方案', 'steady', false],
+        [[4, 3, 3], ['/a', '/a', '/a'], '翻译这篇文档', 'reader', true],
+        [[2, 2, 2], ['/a', '/a', '/a'], '翻译这篇文档', 'steady', false],
+    ];
+    for (const [counts, directories, text, id, contextual] of cases) {
+        const report = reportFor(counts, directories, text);
+        const scene = report.scenes.at(-1);
+        assert.equal(report.metrics.persona.id, id);
+        assert.equal(scene.persona.id, id);
+        assert.equal(report.share.persona.name, scene.persona.name);
+        assert.equal(report.share.wish.text, scene.wish.text);
+        assert.equal(report.metrics.wish.index === 2, contextual);
+        assert.equal(reportFor(counts, directories, text).share.wish.text, scene.wish.text);
+    }
+});
+test('equal persona scores use the documented candidate order', () => {
+    assert.equal(buildPersona({ turns: 20, maxSessionTurns: 20, readingSessions: 3, promptSessions: 3 }).id, 'deepdiver');
+});
 test('six task categories always sum to 100 and other stays last', () => {
     const sessions = [], events = [];
     const prompts = ['修复报错', '翻译', '讨论方案', '制作 PPT', '润色文档', '你好'];

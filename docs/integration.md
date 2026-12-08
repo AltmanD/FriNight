@@ -188,7 +188,7 @@ share + privacy.projectNameHashes                                         见 §
 
 | 选择器 | 槽位 | 字段 | 缺失时页面表现 | 生成端输出 |
 | --- | --- | --- | --- | --- |
-| `.persona-glyph use[href="./glyphs.svg#glyph-{id}"]` | C §6.6 图形 | `persona.id` | 不在 7 个 id 内 → 用 `steady`；`persona` 整个缺失 → 当作 `{id: "steady", name: "稳健搭子"}` | 7 个 id 之一（C §8.2） |
+| `.persona-glyph use[href="./glyphs.svg#glyph-{id}"]` | C §6.6 图形 | `persona.id` | 不在 10 个 id 内 → 用 `steady`；`persona` 整个缺失 → 当作 `{id: "steady", name: "稳健搭子"}` | 10 个 id 之一（C §8.2） |
 | `.persona-kicker` | C §6.6 小字 | — | 固定「这周的你是」 | — |
 | `.persona-name` | C §6.6 人格名 | `persona.name` | 显示空 | C §8.2 名称 |
 | `.persona-tagline` | C §6.6 短标语 | `persona.taglineShort` | 缺失 → 不出这一行 | C §8.3 |
@@ -390,7 +390,7 @@ result = 去重后按字典序排列的 hash 数组
       "id": "you",
       "title": "画像",
       "persona": { "id": "delegator", "name": "甩手掌柜", "taglineShort": "方向你来定，执行交给它。" },
-      "wish": { "text": "下周继续放手，让它多跑两步。", "storageKey": "frinight.wish.2026-11-14" }
+      "wish": { "text": "我来定方向，它来把事情做完。", "storageKey": "frinight.wish.2026-11-14" }
     }
   ],
   "share": {
@@ -412,7 +412,7 @@ result = 去重后按字典序排列的 hash 数组
       { "label": "办公文档", "display": "17%" }
     ],
     "persona": { "id": "delegator", "name": "甩手掌柜", "tagline": "你把方向盘交出去，只在关键时刻踩一脚刹车。" },
-    "wish": { "text": "下周继续放手，让它多跑两步。" }
+    "wish": { "text": "我来定方向，它来把事情做完。" }
   },
   "privacy": {
     "projectNameHashes": [
@@ -521,7 +521,7 @@ result = 去重后按字典序排列的 hash 数组
     { "label": "办公文档", "display": "17%" }
   ],
   "persona": { "id": "delegator", "name": "甩手掌柜", "tagline": "你把方向盘交出去，只在关键时刻踩一脚刹车。" },
-  "wish": { "text": "下周继续放手，让它多跑两步。" }
+  "wish": { "text": "我来定方向，它来把事情做完。" }
 }
 ```
 
@@ -801,7 +801,7 @@ result = 去重后按字典序排列的 hash 数组
 | 5 | 「办公文档」排在「阅读翻译」前（两者都是 4 个会话） | 会话数相同按 C §5.2 表中顺序，阅读翻译在前（C §5.3） |
 | 6 | 活动摘要与任务详情是手写的演示文字（如「调整分享图的排版」「搭建周报页面，补齐分享图导出和移动端样式。」） | 按 C §7.2、§7.3 的会话标题与统计句模板生成，例句见 §3.6 |
 | 7 | `delegator` 的短标语为「把方向交给你，把执行交给它。」 | 「方向你来定，执行交给它。」（C §8.3） |
-| 8 | 默认一句话与存储键按旧规则生成：`wish.text` 为「希望它下周也别让我踩刹车。」（`index` 为 1）；存储键 `frinight.wish.demo.2026-11-13T16:00:00.000Z`（UTC 时间串） | 选句种子用 `localFrom`：`FNV1a32("2026-11-14\|delegator") mod 3 = 0`，默认一句话为「下周继续放手，让它多跑两步。」（`index` 为 0）；存储键 `frinight.wish.demo.{meta.range.localFrom}`（C §8.5） |
+| 8 | 默认一句话与存储键按旧规则生成：`wish.text` 为「希望它下周也别让我踩刹车。」（`index` 为 1）；存储键 `frinight.wish.demo.2026-11-13T16:00:00.000Z`（UTC 时间串） | 选句种子用 `localFrom`：`FNV1a32("2026-11-14\|delegator") mod 2 = 1`，默认一句话为「我来定方向，它来把事情做完。」（`index` 为 1）；存储键 `frinight.wish.demo.{meta.range.localFrom}`（C §8.5） |
 
 ---
 

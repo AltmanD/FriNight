@@ -1,10 +1,8 @@
 import { latestSummary, taskSummary } from './summary.js';
-import { fnv1a32 } from '../util.js';
+import { matchPersonaCopy } from './persona-copy.js';
 import { workdayKey } from '../time.js';
 import { int as integer, tokens as tokenFormat, usd, pctLR } from '../format.js';
 const percent = (a, b) => Math.round(b ? a / b * 100 : 0) + '%';
-const personas = { delegator: ['甩手掌柜', '方向你来定，执行交给它。', '你把方向盘交出去，只在关键时刻踩一脚刹车。'], reviewer: ['严格评审官', '错的东西，过不了你这关。', '错误活不过第二轮，你就是它最怕的 reviewer。'], craftsman: ['细节控', '它写的每一行，你都要过目。', '它写的每一行，你都要亲手过一遍。'], nightowl: ['夜行动物', '夜深了，你们还在干活。', '城市安静下来，你的 agent 才开始上班。'], cheerleader: ['夸夸搭档', '夸得越多，它越起劲。', '你从不吝啬夸奖，它也越干越起劲。'], steady: ['稳健搭子', '放手与把关，刚刚好。', '该放权放权，该出手出手，节奏刚刚好。'], resting: ['休息中', '这周，把时间留给自己。', '这周你把时间留给了自己。'] };
-const wishes = { delegator: ['下周继续放手，让它多跑两步。', '希望它下周也别让我踩刹车。', '权限给你了，下周别辜负我。'], reviewer: ['下周希望它一次就写对。', '少返工一次，就多一晚好觉。', '下周的标准不会降低，它最好也是。'], craftsman: ['下周希望少改几行，多信它一点。', '每一行我都看过，下周也一样。', '下周争取让它的初稿更接近定稿。'], nightowl: ['下周争取在午夜前收工。', '夜里的灵感，留一点给白天。', '希望下周的高峰不再是 {peakHour}。'], cheerleader: ['下周继续夸，它值得。', '谢谢这周的 {turns} 个回合，下周见。', '好搭档是夸出来的，下周继续。'], steady: ['下周还是这个节奏，刚刚好。', '下周多交给它一点「{topTask}」。', '稳稳的 {activeDays} 天，下周继续。'], resting: ['下周见，先好好休息。', '充完电，下周再一起干活。', '休息是为了下周跑得更远。'] };
 function clock(t, tz) { return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t); }
 function day(t, tz) { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); }
 export function buildView({ metrics: m, context = {}, range, timezone, now = Date.now(), options = {} }) {
@@ -57,17 +55,8 @@ export function buildView({ metrics: m, context = {}, range, timezone, now = Dat
             scenes.push({ id: 'work', title: '项目', projects, highlights: m.longestSession ? [{ id: 'longest', display: m.longestSession.display }] : [] });
     }
     const id = empty ? 'resting' : turns < 5 ? 'steady' : m.persona.id;
-    const [name, taglineShort, tagline] = personas[id] || personas.steady;
-    const vars = { turns: integer(turns), activeDays: String(m.rhythm.activeDays), topTask: m.tasks.items[0]?.id === 'other' ? '' : m.tasks.items[0]?.label || '', peakHour: m.rhythm.peakHour == null ? '' : String(m.rhythm.peakHour).padStart(2, '0') + ':00' };
-    const choices = wishes[id] || wishes.steady;
-    let index = fnv1a32(range.localFrom + '|' + id) % 3;
-    for (let n = 0; n < 3; n++) {
-        if (!Array.from(choices[index].matchAll(/\{(\w+)\}/g)).some(x => !vars[x[1]]))
-            break;
-        index = (index + 1) % 3;
-    }
-    const texts = choices.map(x => x.replace(/\{(\w+)\}/g, (_, k) => vars[k]));
-    m.wish = { options: texts, index };
-    scenes.push({ id: 'you', title: '画像', persona: { id, name, taglineShort, tagline }, wish: { text: texts[index], storageKey: 'frinight.wish.' + (options.demo ? 'demo.' : '') + range.localFrom } });
+    const copy = matchPersonaCopy(id, m, range.localFrom);
+    m.wish = { options: copy.options, index: copy.index };
+    scenes.push({ id: 'you', title: '画像', persona: copy.persona, wish: { text: copy.options[copy.index], storageKey: 'frinight.wish.' + (options.demo ? 'demo.' : '') + range.localFrom } });
     return { meta, scenes };
 }

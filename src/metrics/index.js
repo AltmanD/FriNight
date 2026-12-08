@@ -141,6 +141,14 @@ export function buildMetrics({ scan, range, timezone = range.timezone, options =
     if (sources.some(s => s.id === 'claude'))
         notes.push('Claude Code 默认只保留约 30 天的会话记录（cleanupPeriodDays）。');
     notes.push('按 ' + timezone + ' 统计：' + range.label);
-    const metrics = { sources, scale, usage, cost, rhythm, tasks: { taxonomyVersion: 'v1', classifiedSessions: sessions.filter(s => s.turns).length, items }, tools: { byCategory: [...new Set(tools.map(e => e.cat))].map(cat => ({ cat, count: tools.filter(e => e.cat === cat).length })).sort((a, b) => b.count - a.count) }, collaboration, sentiment, projects: { count: projects.length, items: projects.map(({ name, ...p }) => p) }, longestSession: longest ? { activeMs: longest.activeMs, display: dur(longest.activeMs), turns: longest.turns, toolCalls: longest.events.filter(e => e.k === 'tool').length } : null, persona: buildPersona({ ...scale, ...collaboration, ...rhythm, ...sentiment, empty: !events.length }), wish: null, summary: { mode: options.redact ? 'facts' : options.summary || 'titles', latestActivity: 'facts', latestDetail: 'facts', pie: [] }, quality: { turns: sources.some(s => s.id === 'codex') ? '近似' : '精确', tokens: sources.some(s => s.id === 'codex') ? '近似' : '精确', collaboration: '精确', activeTime: '近似', cost: '估算', tasks: '推断', sentiment: '推断' }, notes, warnings };
+    const promptSessions = sessions.filter(s => s.turns).length;
+    const persona = buildPersona({
+        ...scale, ...collaboration, ...rhythm, ...sentiment, empty: !events.length,
+        maxSessionTurns: sessions.reduce((max, session) => Math.max(max, session.turns), 0),
+        majorProjects: [...projectsByKey.values()].filter(p => p.key && p.turns >= prompts.length * .2).length,
+        readingSessions: items.find(item => item.id === 'reading')?.sessions || 0,
+        promptSessions,
+    });
+    const metrics = { sources, scale, usage, cost, rhythm, tasks: { taxonomyVersion: 'v1', classifiedSessions: promptSessions, items }, tools: { byCategory: [...new Set(tools.map(e => e.cat))].map(cat => ({ cat, count: tools.filter(e => e.cat === cat).length })).sort((a, b) => b.count - a.count) }, collaboration, sentiment, projects: { count: projects.length, items: projects.map(({ name, ...p }) => p) }, longestSession: longest ? { activeMs: longest.activeMs, display: dur(longest.activeMs), turns: longest.turns, toolCalls: longest.events.filter(e => e.k === 'tool').length } : null, persona, wish: null, summary: { mode: options.redact ? 'facts' : options.summary || 'titles', latestActivity: 'facts', latestDetail: 'facts', pie: [] }, quality: { turns: sources.some(s => s.id === 'codex') ? '近似' : '精确', tokens: sources.some(s => s.id === 'codex') ? '近似' : '精确', collaboration: '精确', activeTime: '近似', cost: '估算', tasks: '推断', sentiment: '推断' }, notes, warnings };
     return { metrics, context: { sessions, projects, projectNames: projects.map(p => p.name), latestSession, latestEvents } };
 }

@@ -33,3 +33,14 @@ test('task percentages and wishes are formatted without unresolved variables', (
     assert.deepEqual(v.scenes.find(s => s.id === 'tasks').pie.map(x => x.display), ['34%', '33%', '33%']);
     assert.doesNotMatch(v.scenes.at(-1).wish.text, /[{}]/);
 });
+test('delegator uses the team line only with a subagent signal', () => {
+    const m = metrics(25, 2);
+    m.persona.id = 'delegator';
+    const solo = view(m).scenes.at(-1);
+    assert.ok(m.wish.index < 2);
+    m.scale.subagentRuns = 1;
+    const team = view(m).scenes.at(-1);
+    assert.equal(team.wish.text, '我定方向，它们分头做。');
+    assert.notEqual(solo.wish.text, team.wish.text);
+    assert.equal(solo.wish.storageKey, team.wish.storageKey);
+});
