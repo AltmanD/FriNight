@@ -1,5 +1,7 @@
 # FriNight
 
+**English** — FriNight reads the Claude Code / Codex session transcripts saved on your machine and turns them into a private, story-style weekly usage report plus a shareable PNG card: turns, tokens, cost, per-project split, and a collaboration persona. All stats computed locally. [English summary → llms.txt](llms.txt)
+
 **把本机保存的全部 Claude Code 和 Codex 会话，汇成一份使用报告和一张分享图。**
 
 看你聊了多少回合、用了多少 tokens，以及哪个项目占的回合最多。所有统计都在本机完成。

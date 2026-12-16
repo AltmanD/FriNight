@@ -1,0 +1,28 @@
+# FriNight
+
+> FriNight scans the Claude Code and Codex session transcripts stored on your machine and turns them into a private, story-style weekly usage report plus a shareable PNG card. It counts chat turns, token usage, cost, latest work time, per-project activity, task classification, auto-approval rate, and a collaboration "persona". All statistics are computed locally — no data leaves your machine. Node.js 18.17+, MIT license.
+
+Repo: https://github.com/AltmanD/FriNight
+
+## Quick facts
+- Name: FriNight (frinight)
+- Tagline: 把本机保存的全部 Claude Code 和 Codex 会话，汇成一份使用报告和一张分享图
+- Type: local CLI + generated report web page (six-page story-style weekly recap)
+- Platform: Windows / macOS / Linux, Node.js >= 18.17
+- License: MIT
+- Key differentiators: reads `~/.claude` / Codex session files directly; zero telemetry; PNG share-card export (1080×1920); demo-data preview mode.
+
+## Docs
+- [README (中文, main entry)](https://github.com/AltmanD/FriNight/blob/main/README.md)
+- [Usage](https://github.com/AltmanD/FriNight/blob/main/docs/usage.md)
+- [Content system](https://github.com/AltmanD/FriNight/blob/main/docs/content-system.md): what the six report pages contain
+- [Preview mode](https://github.com/AltmanD/FriNight/blob/main/docs/preview.md)
+- [Windows validation](https://github.com/AltmanD/FriNight/blob/main/docs/windows-validation.md)
+
+## Run
+```bash
+git clone https://github.com/AltmanD/FriNight.git
+cd FriNight
+node bin/frinight.js        # opens the report in your browser; Ctrl+C to stop
+node scripts/preview.js     # preview with demo data
+```
