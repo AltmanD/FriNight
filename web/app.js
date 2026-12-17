@@ -182,7 +182,7 @@ function persona(scene, id) {
       <p class="persona-kicker">这周的你是</p><h2 class="persona-name" id="${id}">${esc(p.name)}</h2>
       ${p.taglineShort ? `<p class="persona-tagline">${esc(p.taglineShort)}</p>` : ''}</div>
     <div class="wish-block"><button type="button" id="wish-edit" class="wish-text" aria-label="编辑一句话" aria-describedby="wish-value"><span id="wish-value">${esc(wish)}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 9-9 3 3-9 9H4Zm7-7 3 3"/></svg></button><button type="button" id="wish-reset" class="text-button" ${wish === scene.wish?.text ? 'hidden' : ''}>恢复默认</button></div>
-    <button type="button" class="button button-primary share-trigger" id="share-button" ${report.share === null ? 'disabled' : ''}>生成分享图<span aria-hidden="true">↗</span></button>`;
+    <button type="button" class="button button-primary share-trigger" id="share-button" ${report.share === null ? 'disabled' : ''}>生成我的动画周报<span aria-hidden="true">↗</span></button>`;
 }
 
 const renderers = {scale, rhythm, tasks, together, work, you:persona};

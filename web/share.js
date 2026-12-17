@@ -203,12 +203,13 @@ export async function openShare({ wish, projectNameHashes = [] } = {}) {
     img.height = 1920;
     img.alt = 'FriNight 本周回顾分享图预览';
     img.src = url;
-    preview.replaceChildren(img);
+    preview.append(img);
+    img.hidden = actions.hidden = true;
     download.href = url;
     download.download = `frinight-${data.generatedDate}.png`;
     download.hidden = false;
     copy.hidden = !(navigator.clipboard?.write && globalThis.ClipboardItem);
-    if (wish && !checked) status.textContent = '这句话含有路径或项目名，分享图已使用默认句。';
+    if (wish && !checked) status.textContent = '这句话含有敏感内容或项目名，已使用默认句。';
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
@@ -217,6 +218,14 @@ export async function openShare({ wish, projectNameHashes = [] } = {}) {
         status.textContent = '浏览器未允许复制，请下载 PNG。';
       }
     });
+    try {
+      const { mountPlayer } = await import('./recap-player.js');
+      if (!stopped) await mountPlayer(dialog, data, chosen);
+    } catch {
+      // 不支持动画或本地素材缺失时，保留原有的静态分享能力。
+      img.hidden = actions.hidden = false;
+      status.textContent += '动画暂不可用，仍可下载分享图。';
+    } finally { loading.remove(); }
   } catch (error) {
     if (!stopped) {
       loading.textContent = '暂时无法生成分享图';

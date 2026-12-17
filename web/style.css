@@ -198,7 +198,7 @@ textarea { width: 100%; resize: vertical; min-height: 112px; padding: 16px; bord
   body[data-layout="phone"] .scene-scale .scene-content { padding-bottom: 40px; }
   body[data-layout="phone"] .dialog-shell { padding: 24px; }
   body[data-layout="phone"] .share-layout { grid-template-columns: 1fr; gap: 24px; }
-  body[data-layout="phone"] .share-preview { max-width: 240px; width: 100%; margin: auto; }
+  body[data-layout="phone"] .share-preview { max-width: 276px; margin: auto; }
   body[data-layout="phone"] .share-actions { flex-direction: row; justify-content: center; flex-wrap: wrap; }
 
 /* Wide screens have a landscape composition, independent of the PNG size. */
@@ -359,15 +359,28 @@ textarea { width: 100%; resize: vertical; min-height: 112px; padding: 16px; bord
 .task-other-detail .task-row-detail { padding-left: 30px; }
 @keyframes detail-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 
-/* Share remains portrait; the actions form a compact toolbar below it. */
-.share-dialog { width: 420px; padding: 24px; }
-.share-dialog .dialog-heading { font-size: 20px; margin-bottom: 18px; }
-.share-layout { display: flex; flex-direction: column; gap: 16px; }
-.share-preview { width: min(100%, 292px, calc((100dvh - 220px) * .5625)); min-width: 140px; min-height: 0; aspect-ratio: 9 / 16; margin: 0 auto; }
-.share-options { width: 100%; gap: 8px; }
-.share-actions { flex-direction: row; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
-.share-actions .button { flex: 0 0 auto; min-height: 40px; padding: 8px 17px; font-size: 13px; line-height: 1.5; }
-.share-actions .button-secondary { border-color: transparent; padding-left: 11px; padding-right: 11px; }
+/* 分享窗口在预览与导出时保持相同的 9:16 画布。 */
+.share-dialog { width: 444px; padding: 22px 26px; }
+.share-dialog .dialog-heading { font-size: 20px; font-weight: 650; margin-bottom: 12px; }
+.share-dialog .dialog-close { top: 13px; right: 12px; }
+.share-modes { display: flex; padding: 4px; border-radius: 22px; background: var(--bg); margin-bottom: 14px; }
+.share-modes button { flex: 1; font-size: 14px; font-weight: 550; padding: 6px; background: none; border: 0; border-radius: 18px; }
+.share-modes [aria-pressed=true] { background: var(--paper); color: #216950; box-shadow: 0 1px 5px #16382918; }
+.share-layout { display: flex; flex-direction: column; gap: 12px; }
+.share-preview { width: min(100%, 330px, calc((100dvh - 300px) * .5625)); min-width: 128px; min-height: 0; aspect-ratio: 9 / 16; margin: 0 auto; }
+.share-preview canvas { display: block; width: 100%; height: auto; }
+.share-options { width: 100%; gap: 8px; text-align: center; }
+.share-actions, .recap-actions { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+.share-options .button { flex: 1; min-height: 44px; padding: 9px 10px; font-size: 14px; line-height: 1.5; white-space: nowrap; }
+.recap-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+.recap-controls button { padding: 6px 3px; color: #216950; font-weight: 600; border: 0; background: transparent; white-space: nowrap; }
+.recap-controls button:disabled { opacity: .55; cursor: default; }
+.recap-controls .music { padding: 6px 10px; border-radius: 18px; background: var(--bg); }
+.recap-controls .music[aria-pressed=true] { background: #d4eedf; }
+.recap-controls input { flex: 1; min-width: 35px; margin: 0; height: 32px; accent-color: var(--accent); cursor: pointer; }
+.recap-time { font-family: var(--numbers); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.recap-message:not(:empty), .recap-save { display: block; margin-top: 7px; font-size: 13px; }
+.recap-save { color: #216950; text-decoration: underline; }
 
 
   body[data-layout="pc"] .scene::after { width: min(44%, 520px); opacity: .29; }

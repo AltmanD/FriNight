@@ -1,6 +1,6 @@
 {
   "name": "frinight",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read local Claude Code / Codex sessions and turn them into a private, story-style recap.",
   "type": "module",
   "bin": {

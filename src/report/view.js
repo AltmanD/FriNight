@@ -7,7 +7,7 @@ function clock(t, tz) { return new Intl.DateTimeFormat('en-GB', { timeZone: tz, 
 function day(t, tz) { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); }
 export function buildView({ metrics: m, context = {}, range, timezone, now = Date.now(), options = {} }) {
     const empty = m.scale.sessions === 0, turns = m.scale.turns, mode = options.redact ? 'facts' : options.summary || 'titles';
-    const meta = { brand: 'FriNight', generator: { name: 'frinight', version: options.version || '0.1.0' }, generatedAt: new Date(now).toISOString(), generatedDate: day(now, timezone), platform: process.platform, demo: !!options.demo, empty, redact: { locked: !!options.redact }, range: { kind: 'last7', from: range.from || new Date(range.fromMs).toISOString(), to: range.to || new Date(range.toMs).toISOString(), localFrom: range.localFrom, days: 7, label: range.label, timezone } };
+    const meta = { brand: 'FriNight', generator: { name: 'frinight', version: options.version || '0.2.0' }, generatedAt: new Date(now).toISOString(), generatedDate: day(now, timezone), platform: process.platform, demo: !!options.demo, empty, redact: { locked: !!options.redact }, range: { kind: 'last7', from: range.from || new Date(range.fromMs).toISOString(), to: range.to || new Date(range.toMs).toISOString(), localFrom: range.localFrom, days: 7, label: range.label, timezone } };
     const stats = empty ? [] : [{ key: 'sessions', display: integer(m.scale.sessions) }, { key: 'toolCalls', display: integer(m.scale.toolCalls) }];
     if (!empty && m.usage.tokens > 0)
         stats.push({ key: 'tokens', ...tokenFormat(m.usage.tokens) });

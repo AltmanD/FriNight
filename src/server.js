@@ -18,6 +18,7 @@ const MIME = {
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
     '.webp': 'image/webp',
+    '.mp3': 'audio/mpeg',
     '.ico': 'image/x-icon',
     '.txt': 'text/plain; charset=utf-8',
     '.woff2': 'font/woff2',

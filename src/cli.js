@@ -98,7 +98,7 @@ async function doctor(o) { const d = sources(o); const lines = ['frinight doctor
         }
     } for (const p of d.extraPaths)
     lines.push('额外路径 ' + p); process.stdout.write(lines.join('\n') + '\n'); }
-const HELP = 'FriNight 0.1.0 · 最近 7 天的 Claude Code / Codex 周报（本地生成）\n用法: frinight [scan|view|doctor|help] [选项]\n--claude-dir <dir> / --codex-home <dir> / --path <dir|file>（可重复）\n--timezone <IANA> 默认 Asia/Shanghai\n--summary <titles|facts> 默认 titles\n--redact 项目别名与纯统计摘要\n--pricing <file.json> 自定义模型价格\n--out <file> 默认 frinight-report.json\n--port <n> 默认 4173；0 使用随机端口\n--no-open 不自动打开浏览器\n--json 仅输出 JSON，不写文件、不起服务\n-h / --help 帮助；-v / --version 版本\n';
+const HELP = 'FriNight 0.2.0 · 最近 7 天的 Claude Code / Codex 周报（本地生成）\n用法: frinight [scan|view|doctor|help] [选项]\n--claude-dir <dir> / --codex-home <dir> / --path <dir|file>（可重复）\n--timezone <IANA> 默认 Asia/Shanghai\n--summary <titles|facts> 默认 titles\n--redact 项目别名与纯统计摘要\n--pricing <file.json> 自定义模型价格\n--out <file> 默认 frinight-report.json\n--port <n> 默认 4173；0 使用随机端口\n--no-open 不自动打开浏览器\n--json 仅输出 JSON，不写文件、不起服务\n-h / --help 帮助；-v / --version 版本\n';
 export async function main(argv) {
     const o = parseArgs(argv);
     if (o.help || o.command === 'help') {
@@ -106,7 +106,7 @@ export async function main(argv) {
         return;
     }
     if (o.version) {
-        process.stdout.write('frinight 0.1.0\n');
+        process.stdout.write('frinight 0.2.0\n');
         return;
     }
     if (o.command === 'doctor')
@@ -125,7 +125,7 @@ export async function main(argv) {
             throw new UsageError('无法读取 --pricing 文件：需要有效的 JSON 对象');
         }
     }
-    const options = { version: '0.1.0', summary: o.summary, redact: o.redact, pricing };
+    const options = { version: '0.2.0', summary: o.summary, redact: o.redact, pricing };
     const rescan = async (effective = options) => { await requireSources(d); const result = await scanSources({ ...d, ...effective }); if (!report) {
         now = process.env.FRINIGHT_NOW ? Date.parse(process.env.FRINIGHT_NOW) : Date.now();
         if (!Number.isFinite(now))

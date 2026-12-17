@@ -27,6 +27,15 @@ test("loopback host enforcement, methods, traversal and headers", async (t) => {
         assert.equal(r.headers["x-content-type-options"], "nosniff");
     }
 });
+test('动画资源从本机读取，脚本、图集和配乐返回正确的 MIME 类型', async t => {
+    const request = await setup(t);
+    for (const [url, type] of [['/recap.svg','image/svg+xml'], ['/recap.mp3','audio/mpeg'], ['/vendor/mp4-muxer.mjs','text/javascript; charset=utf-8']]) {
+        const response = await request(url, {method:'HEAD'});
+        assert.equal(response.status, 200);
+        assert.equal(response.headers['content-type'], type);
+        assert.match(response.headers['content-security-policy'], /connect-src 'self'/);
+    }
+});
 test("timezone rebuild, invalid fallback, cache and explicit priority", async (t) => {
     let builds = 0;
     const build = ({ timezone, now }) => { builds++; assert.equal(now, 123); return report(timezone); };
