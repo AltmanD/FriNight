@@ -15,7 +15,7 @@
 
 **一份周报里有什么？** 从本周用了多少、最晚几点收工，一路看到精力花在哪些项目，以及本周匹配到的协作画像。
 
-![六幕合成周报：293 个回合、最晚 18:35 收工、46% 的会话在写代码、79% 的操作自动放行、最活跃项目占 62% 的回合，本周画像为「甩手掌柜」。](docs/assets/report-desktop-mobile.gif)
+![六幕演示周报共 293 个回合，最晚 18:35 收工，46% 的会话在写代码。Claude Code 的 252 次操作中有 198 次自动放行（79%）。项目 A 占 62% 的回合，本周画像为「甩手掌柜」。](docs/assets/report-desktop-mobile.gif)
 
 ## News
 
@@ -41,7 +41,7 @@ node bin/frinight.js
 
 报告会在浏览器中打开。滚动或点击圆点翻页，按 `Ctrl+C` 停止服务。
 
-![操作演示：运行 node bin/frinight.js，打开本地报告，在画像页预览动画、下载视频或 GIF，也可以切换到静态分享图。](docs/assets/quick-start.gif)
+![演示数据生成的本地周报，包含用量、任务分布和协作画像，支持导出 15 秒视频、循环 GIF 和静态分享图。](docs/assets/quick-start.gif)
 
 <details>
 <summary>使用演示数据预览</summary>

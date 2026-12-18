@@ -35,6 +35,20 @@ PowerShell 如果拦截 `npm.ps1`，可使用 `npm.cmd run demo`。预览服务�
 
 点击画像页的 **生成我的动画周报** 后，验证暂停、重播、拖动进度、切换配乐、取消生成、下载视频和 GIF，再切换到「分享图」下载 PNG。导出尺寸独立于网页视口，格式和浏览器兼容性见[分享与导出](usage.md#分享与导出)。README 中的 GIF、视频和分享图均来自合成会话。
 
+## 重建 README 演示动图
+
+仅维护文档动图时需要 Python、Pillow 和 Playwright。建议在 Python 虚拟环境中运行以下命令。日常生成和导出周报只需 Node.js 和浏览器。
+
+```bash
+python -m pip install Pillow playwright
+python -m playwright install chromium
+python scripts/docs_demo.py
+```
+
+已安装 Edge 时可跳过 Chromium 安装，改用 `python scripts/docs_demo.py --channel msedge`。加上 `--output .demo/preview` 可先查看成片，保留仓库中的原图。
+
+脚本启动本地合成报告，隐藏项目名，从画像页下载 GIF 和 PNG，再生成 `docs/assets/quick-start.gif`（功能演示）和 `docs/assets/report-desktop-mobile.gif`（六幕周报）。更新演示数据后，请同步核对 README 的图片替代文字。
+
 ## 验证与实现资料
 
 ```bash
