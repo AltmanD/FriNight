@@ -1,6 +1,12 @@
 # FriNight 集成方案：实现代码的方案（v3）
 
-> v0.2.0 补充：分享入口现名「生成我的动画周报」。视频、GIF 和 PNG 沿用下文 `share` v1 白名单及配文检查，未增加任何会话字段。当前交互与回退策略见[分享与导出](usage.md#分享与导出)，下文旧版原型描述保留作参考。
+> **v0.3.0** · `schemaVersion` 仍为 3。`meta.range.kind` 可为 `last7` 或 `year`。可选的 `metrics.rhythm.daily` 按报告时区从早到晚排列统计区间内的自然日，每一项包含 `date`（`YYYY-MM-DD`）、`turns`（剔除纯斜杠命令的回合数）和 `toolCalls`（工具调用数）。没有记录的日期两项均为零。旧报告缺失该数组时，规模页只展示周汇总。每日数据、来源明细和标题只在本地周报展示，不进入 `share` v1。
+>
+> 周报可选 `metrics.comparison` 为紧邻的前七日汇总，含起止日期 `from`、`through` 和 `sessions`、`turns`、`toolCalls`、`tokens`、`usd`。后两项不可用时为 `null`。年报可选 `metrics.year` 含 `months`、`days`、`longest`、`peak`、`first`、`last`。`days` 在这里表示有对话的天数，`meta.range.days` 表示日历天数。
+>
+> 本机 `GET /library.json` 返回可选年份上限和脱敏周报目录。`/report.json` 与 `/share.json` 接受相同的 `tz`、`period=week|year`、`year=YYYY` 或单独的 `archive=档案编号`。档案时区固定。服务只读，归档在 CLI 写报告时完成。年报在 `share.period` 标明年份，主题由浏览器处理，保持 v1 白名单。
+>
+> 当前分享入口为首页「分享周报」和画像页「生成我的动画周报」。视频、GIF 和 PNG 沿用下文 `share` v1 白名单及配文检查。当前交互与回退策略见[分享与导出](usage.md#分享与导出)，下文旧版原型描述保留作参考。
 
 > 版本：v3（定稿） · 适用：FriNight 周报（最近 7 天，含今天）
 > 本文档（下称 **I**）是用户所说的"实现代码的方案"：把内容方案 `docs/content-system.md`（下称 **C**，v1.0）落到打磨后的网页原型上，定义 `report.json` / `share.json` 的字段契约、三端运行方式、时区约定、实现顺序与测试。

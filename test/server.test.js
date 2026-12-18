@@ -52,6 +52,30 @@ test("timezone rebuild, invalid fallback, cache and explicit priority", async (t
     const fixed = await setup(t, { scan: {}, timezone: "Asia/Tokyo", now: 123, build });
     assert.equal((await fixed("/report.json?tz=America/Los_Angeles")).json().meta.range.timezone, "Asia/Tokyo");
 });
+test('有扫描结果时仍复用同一时区的原周报，跨时区的报告与分享共用一次构建', async t => {
+    const original = report('Asia/Shanghai');
+    const builds = [];
+    const request = await setup(t, { report: original, scan: { events: [] }, build: ({ timezone }) => {
+        builds.push(timezone);
+        return report(timezone);
+    } });
+    for (const timezone of ['Asia/Shanghai', 'Asia/Tokyo', 'Asia/Shanghai']) {
+        assert.deepEqual((await request(`/report.json?tz=${timezone}`)).json(), report(timezone));
+        assert.deepEqual((await request(`/share.json?tz=${timezone}`)).json(), report(timezone).share);
+    }
+    assert.deepEqual(builds, ['Asia/Tokyo']);
+});
+
+test('切换成隐藏项目或仅统计摘要时，即使时区相同也必须重建', async t => {
+    for (const options of [{ redact: true }, { summary: 'facts' }]) {
+        const request = await setup(t, { report: report('Asia/Shanghai'), scan: {}, options, build: ({ options }) => {
+            assert.equal(options.summary, 'facts');
+            return { share: { rebuilt: true, locked: options.redact } };
+        } });
+        assert.deepEqual((await request('/share.json?tz=Asia/Shanghai')).json(), { rebuilt: true, locked: !!options.redact });
+    }
+});
+
 test("view rescans once and preserves locked privacy", async (t) => {
     let scans = 0;
     const original = report("Asia/Shanghai");
@@ -91,4 +115,20 @@ test("LRU evicts least recently accessed after eight reports", async (t) => {
     assert.equal(builds, 9);
     await request("/report.json?tz=" + zones[1]);
     assert.equal(builds, 10);
+});
+
+test('年初切换浏览器时区时，本年跟随当地日期，指定年份仍然固定', async t => {
+    const now = '2025-12-31T16:30:00Z';
+    const scan = { sessions: [], events: [] };
+    const { buildReport } = await import('../src/report/build.js');
+    const options = { period: 'year', year: 'current' };
+    const original = buildReport({ scan, now, options });
+    const request = await setup(t, { now, scan, options, report: original });
+    const east = (await request('/report.json?tz=Asia/Shanghai')).json();
+    const west = (await request('/report.json?tz=America/New_York')).json();
+    assert.equal(east.meta.range.localFrom, '2026-01-01');
+    assert.equal(west.meta.range.localFrom, '2025-01-01');
+    assert.equal((await request('/report.json?year=2026&tz=America/New_York')).status, 400);
+    assert.equal((await request('/report.json?year=2024&tz=America/New_York')).json().meta.range.days, 366);
+    assert.equal((await request('/report.json?period=week')).json().meta.range.kind, 'last7');
 });

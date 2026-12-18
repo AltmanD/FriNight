@@ -1,13 +1,16 @@
 // 时间轴只接收分享白名单和已通过检查的配文。预览、视频、动图共用同一帧函数。
+import { getTheme, isAnnual, motif } from './themes.js';
 export const duration = 15;
-const ink = '#10392f', paper = '#fff6de', white = '#fff9e7', green = '#087b53';
+const ink = '#10392f', white = '#fff9e7', green = '#087b53';
 const mint = '#a5e9bb', orange = '#ff683d', gold = '#ffbb58';
 const tau = Math.PI * 2;
 const clamp = n => Math.max(0, Math.min(1, n));
 const ease = n => 1 - (1 - clamp(n)) ** 4;
 const pop = n => 1 + 2.7 * (clamp(n) - 1) ** 3 + 1.7 * (clamp(n) - 1) ** 2;
 
-export function storyboard(data, wish) {
+export function storyboard(data, wish, brand = '', theme = 'paper') {
+  const annual = isAnnual(data), period = annual ? '这一年' : '这周', span = annual ? '这一年' : '这一周';
+  const title = annual ? '我的 AI 编程年报' : '我的 AI 编程周报';
   const stats = Object.fromEntries(data.stats.map(s => [s.key, s]));
   const task = data.topTasks[0];
   const sessions = stats.sessions;
@@ -15,17 +18,17 @@ export function storyboard(data, wish) {
   const collaboration = stats.autoApproveRate;
   const fallback = stats.activeTime || stats.activeDays || data.stats[3];
   const focus = collaboration ? ['这些操作里', collaboration.display, '自动放行'] :
-    task ? ['这周和 AI 的会话里', task.display, `用于${task.label}`] :
+    task ? [period + '和 AI 的会话里', task.display, `用于${task.label}`] :
     fallback.key === 'toolCalls' ? ['还调用了', fallback.display, '次工具'] :
     [fallback.label, fallback.display, ''];
   return {
-    period: data.period, demo: data.demo, persona: data.persona.name, id: data.persona.id, wish,
+    theme: getTheme(theme).id, annual, title, period: data.period, demo: data.demo, persona: data.persona.name, id: data.persona.id, wish, brand,
     scenes: [
-      ['这周，我和 AI 聊了', data.hero.display, data.hero.label, sessions ? `${sessions.display} 个活跃主会话` : '我的 AI 编程周报'],
-      [usage.key === 'tokens' ? '这一周，用掉了' : usage.key === 'toolCalls' ? '这一周，调用了' : '这一周',
+      [period + '，我和 AI 聊了', data.hero.display, data.hero.label, sessions ? `${sessions.display} 个活跃主会话` : title],
+      [usage.key === 'tokens' ? span + '，用掉了' : usage.key === 'toolCalls' ? span + '，调用了' : span,
         usage.display, usage.key === 'toolCalls' ? '次工具' : usage.label,
-        task ? `最常做的事：${task.label}` : '我的 AI 编程周报'],
-      [...focus, collaboration ? '和 AI 搭档的这一周' : '我的这一周'],
+        task ? `最常做的事：${task.label}` : title],
+      [...focus, collaboration ? '和 AI 搭档的' + span : '我的' + span],
     ],
   };
 }
@@ -66,12 +69,12 @@ function at(c, x, y, scale, angle, draw) {
   if (scale <= 0) return;
   c.save(); c.translate(x, y); c.scale(scale, scale); c.rotate(angle); draw(); c.restore();
 }
-function badge(c, str, y, scale, angle = -.025) {
+function badge(c, str, y, scale, angle = -.025, fill = ink, label = white) {
   at(c, 540, y, scale, angle, () => {
     c.font = '800 50px Manrope, "FriNight Sans", sans-serif';
     const w = Math.min(916, c.measureText(str).width + 116);
-    box(c, -w / 2, -60, w, 120, 60, ink, 0);
-    text(c, str, 0, -2, 50, w - 84, white, 800);
+    box(c, -w / 2, -60, w, 120, 60, fill, 0);
+    text(c, str, 0, -2, 50, w - 84, label, 800);
   });
 }
 function spark(c, x, y, size, fill) {
@@ -183,41 +186,59 @@ function illustrate(c, sheet, id, t) {
   else accessories(c, id, t);
 }
 
-function quote(c, wish) {
+function quote(c, wish, color) {
   const chars = Array.from('「' + wish + '」');
   const n = Math.ceil(chars.length / 16), len = Math.ceil(chars.length / n);
-  for (let i=0;i<n;i++) text(c, chars.slice(i*len,(i+1)*len).join(''), 540, 1460 + (i-(n-1)/2)*69, 54, 910, ink, 700);
+  for (let i=0;i<n;i++) text(c, chars.slice(i*len,(i+1)*len).join(''), 540, 1460 + (i-(n-1)/2)*69, 54, 910, color, 700);
 }
 
 export function drawFrame(c, story, sheet, t) {
+  const { ink, paper, green, mint, orange, gold, panel, highlight } = getTheme(story.theme).frame;
   const i = t < 3 ? 0 : t < 6 ? 1 : t < 9 ? 2 : t < 11 ? 3 : 4;
   const u = t - [0,3,6,9,11][i];
   c.save(); c.scale(c.canvas.width/1080, c.canvas.height/1920);
   c.lineCap = 'round'; c.lineJoin = 'round'; c.textAlign = 'center';
   c.fillStyle = i === 3 ? ink : paper; c.fillRect(0, 0, 1080, 1920);
-  const base = i === 3 ? white : ink;
-  text(c, '✳ FriNight', 211, 160, 56, 295, base, 800);
+  const base = i === 3 ? panel : ink;
+  if (i !== 3) {
+    motif(c, story.theme, 121, 781, .62, t);
+    motif(c, story.theme, 961, 781, .62, t + 1);
+  }
+  if (story.brand) {
+    text(c, `✳ ${story.brand}`, 211, 160, 56, 295, base, 800);
+    text(c, story.period, 540, 1710, 42, 840, base, 650);
+  } else {
+    c.textAlign = 'left';
+    text(c, story.period, 90, 160, 39, 490, base, 650);
+    // 个人分享用五个圆点标记当前分镜。
+    for (let step = 0; step < 5; step++) {
+      c.globalAlpha = step === i ? 1 : .25;
+      c.beginPath();
+      c.arc(540 + (step - 2) * 48, 1710, step === i ? 11 : 8, 0, tau);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
   c.textAlign = 'right';
-  text(c, story.demo ? '演示数据' : '我的 AI 编程周报', 990, 160, 39, 508, base, 700);
+  text(c, story.demo ? '演示数据' : story.title, 990, 160, 39, 395, base, 700);
   c.textAlign = 'center';
-  text(c, story.period, 540, 1710, 42, 840, base, 650);
   if (i === 3) {
-    text(c,'所以，这周的我是……',540,415,77,912,white);
+    text(c,story.annual ? '所以，这一年的我是……' : '所以，这周的我是……',540,415,77,912,panel);
     for (let k = 0; k < 3; k++) {
       at(c, 540+(k-1)*173, 955 + (k===1 ? 0 : 58), pop((u-k*.12)/.55), (k-1)*.27 + Math.sin(t*5)*.055, () => {
         box(c,-206,-300,412,600,40,[mint,gold,white][k]);
-        text(c,'?',0,0,310,301,green);
+        text(c,'?',0,0,310,301,story.theme === 'night' ? panel : green);
       });
     }
     spark(c,166,609,1.15,gold); spark(c,891,1379,1.34,mint);
   } else {
     const final = i === 4;
-    const [heading,value,unit,caption] = final ? ['这周的我是',story.persona] : story.scenes[i];
-    text(c, heading,540,338,76,923);
+    const [heading,value,unit,caption] = final ? [story.annual ? '这一年的我是' : '这周的我是',story.persona] : story.scenes[i];
+    text(c, heading,540,338,76,923,ink);
     // 第一帧也可能被平台用作封面。用滚动入场代替从零计数，暂停时始终显示真实值。
     const scale = final ? pop(u/.4) : .91+.09*pop(u/.38);
     at(c, 540, 566, scale, final ? -.045 : 0, () => {
-      if (final) shape(c, 'M-438 55L448 34L424 111L-424 129Z', gold, null);
+      if (final) shape(c, 'M-438 55L448 34L424 111L-424 129Z', highlight, null);
       text(c, value,0,final ? 0 : -48*(1-ease(u/.4)),final ? 180 : 215,final ? 888 : 908,final ? ink : green);
       if (!final) box(c,-237,120,Math.max(1,474*ease((u-.38)/.43)),13,6,orange,0);
     });
@@ -226,8 +247,9 @@ export function drawFrame(c, story, sheet, t) {
     at(c, 540, final ? 1040 : 1129, (final ? .944 : .796)*(.92+.08*ease(u/.45)), 0, () => {
       c.translate(-540,-350); illustrate(c, sheet, id, t);
     });
-    if (final) quote(c,story.wish);
-    else badge(c,caption,1510,pop((u+.04)/.41));
+    if (final) quote(c,story.wish,ink);
+    else badge(c,caption,1510,pop((u+.04)/.41),-.025,ink,panel);
+    if (story.annual) text(c,'仅含本机保留的记录',540,1610,31,650,ink,600);
   }
   for (const cut of [3,6,9,11]) {
     if (Math.abs(t-cut) < .23) {

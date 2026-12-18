@@ -1,8 +1,8 @@
 import { storyboard, loadArtwork, drawFrame, duration } from './recap.js';
 import { encodeGif, videoFormats, recordVideo, soundtrack } from './recap-export.js';
 
-export async function mountPlayer(dialog, data, wish) {
-  const story = storyboard(data, wish);
+export async function mountPlayer(dialog, data, wish, style) {
+  let story = storyboard(data, wish, style.brand, style.theme);
   const [sheet, mp4] = await Promise.all([loadArtwork(), import('./recap-mp4.js').catch(() => null)]);
   const silentMp4 = await mp4?.supportsMp4(false);
   const audioMp4 = silentMp4 && await mp4.supportsMp4(true);
@@ -11,7 +11,7 @@ export async function mountPlayer(dialog, data, wish) {
   const preview = find('.share-preview');
   const image = find('.share-preview img');
   const photos = find('.share-actions');
-  const heading = find('.dialog-heading');
+  const signature = find('.share-signature input');
   const canvas = document.createElement('canvas');
   canvas.width = 1080; canvas.height = 1920;
   canvas.setAttribute('role','img');
@@ -22,8 +22,8 @@ export async function mountPlayer(dialog, data, wish) {
   preview.append(canvas);
   const modes = document.createElement('div');
   modes.className = 'share-modes';
-  modes.innerHTML = `<button type="button" aria-pressed="true">动画周报</button><button type="button" aria-pressed="false">分享图</button>`;
-  heading.after(modes);
+  modes.innerHTML = `<button type="button" aria-pressed="true">动画${style.annual ? '年报' : '周报'}</button><button type="button" aria-pressed="false">分享图</button>`;
+  find('.share-header').after(modes);
   const [animation, photo] = modes.children;
   const panel = document.createElement('div');
   panel.className = 'recap-panel';
@@ -88,7 +88,7 @@ export async function mountPlayer(dialog, data, wish) {
     fileURL = null; save.hidden = true; save.removeAttribute('href');
   }
   function busy(on) {
-    for (const control of [animation, photo, play, music, slider]) control.disabled = on;
+    for (const control of [animation, photo, play, music, slider, signature, ...dialog.querySelectorAll('[data-theme]')]) control.disabled = on;
     video.hidden = gif.hidden = on; cancel.hidden = !on;
   }
   async function generate(isVideo) {
@@ -116,7 +116,7 @@ export async function mountPlayer(dialog, data, wish) {
       signal.throwIfAborted();
       if (isVideo) update(duration);
       fileURL = URL.createObjectURL(blob);
-      save.download = `frinight-${data.generatedDate}.${ext}`;
+      save.download = `${style.fileStem}.${ext}`;
       save.href = fileURL;
       save.textContent = `再次下载 ${ext.toUpperCase()}`;
       save.hidden = false;
@@ -167,4 +167,11 @@ export async function mountPlayer(dialog, data, wish) {
     document.removeEventListener('visibilitychange', visibility);
   }, {once:true});
   update(0); format(); mode(true);
+  return nextStyle => {
+    style = nextStyle;
+    story = storyboard(data, wish, style.brand, style.theme);
+    discard();
+    message.textContent = '';
+    draw(position);
+  };
 }

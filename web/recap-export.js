@@ -5,7 +5,7 @@ export async function encodeGif(story, sheet, signal, progress) {
   const canvas = document.createElement('canvas');
   canvas.width = 450; canvas.height = 800;
   const ctx = canvas.getContext('2d', {willReadFrequently:true});
-  const gif = gifWriter(canvas.width, canvas.height);
+  const gif = gifWriter(canvas.width, canvas.height, story.theme);
   for (let i=0; i<duration*10; i++) {
     signal.throwIfAborted();
     drawFrame(ctx, story, sheet, i/10);

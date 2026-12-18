@@ -42,6 +42,49 @@ test('ambiguous wall records count but never rank in clock-dependent metrics', (
     assert.equal(r.metrics.rhythm.nightShare, null);
     assert.equal(r.metrics.warnings.ambiguous, 1);
 });
+test('每日统计按当地午夜分界，缺少的日期补零，最晚收工仍按凌晨五点分界', () => {
+    const at = (timestamp, k = 'prompt', extra = {}) => event(k, { text: '讨论', t: Date.parse(timestamp), ...extra });
+    const events = [
+        at('2026-11-13T15:59:59Z'), at('2026-11-13T16:00:00Z', 'tool'),
+        at('2026-11-19T15:59:59Z'), at('2026-11-19T16:00:00Z'),
+        at('2026-11-19T20:59:59Z'), at('2026-11-19T21:00:00Z'),
+        at('2026-11-20T01:00:00Z', 'prompt', { text: '/clear', isSlash: true }),
+        at('2026-11-20T15:59:59Z', 'tool'), at('2026-11-20T16:00:00Z', 'tool'),
+    ];
+    const { metrics: { rhythm, scale }, share } = buildReport({ scan: scan(events.reverse()), timezone: 'Asia/Shanghai', now });
+    assert.deepEqual(rhythm.daily, [0, 0, 0, 0, 0, 1, 3].map((turns, i) => ({
+        date: `2026-11-${14 + i}`, turns, toolCalls: i === 0 || i === 6 ? 1 : 0,
+    })));
+    for (const key of ['turns', 'toolCalls']) assert.equal(rhythm.daily.reduce((n, d) => n + d[key], 0), scale[key]);
+    assert.equal(rhythm.latest.display, '04:59');
+    assert.equal(rhythm.latest.workday, '2026-11-19');
+    assert.equal(rhythm.latest.sessionTurns, 3);
+    assert.doesNotMatch(JSON.stringify(share), /daily|2026-11-19/);
+});
+
+test('夏令时跳时与回拨都保留七个自然日，不确定时刻只计入日期和总量', () => {
+    for (const [date, hour, warning, end] of [
+        ['2026-03-08', '02', 'nonexistent', '2026-03-11'], ['2026-11-01', '01', 'ambiguous', '2026-11-04'],
+    ]) {
+        const events = ['prompt', 'tool'].map(k => event(k, { text: '讨论', t: null, tzFallback: true, wallTime: `${date}T${hour}:30:00` }));
+        const { metrics: { rhythm, warnings } } = buildReport({ scan: scan(events), now: `${end}T12:00:00Z`, timezone: 'America/New_York' });
+        assert.deepEqual(rhythm.daily.map(d => d.date), Array.from({ length: 7 }, (_, i) =>
+            new Date(Date.parse(date) + (i - 3) * 86400000).toISOString().slice(0, 10)));
+        assert.deepEqual(rhythm.daily[3], { date, turns: 1, toolCalls: 1 });
+        assert.equal(rhythm.latest, null);
+        assert.equal(rhythm.peakHour, null);
+        assert.equal(warnings[warning], 2);
+    }
+});
+
+test('只统计周期内执行或被本周事件引用的子代理，缺失文件名不构成引用', () => {
+    const input = scan([event('prompt', { text: '讨论' }), event('tool', { subagentId: 'child.log' }), event('tool', { subagentId: 'b' })]);
+    for (const child of [{ id: 'a', file: 'child.log' }, { id: 'b' }, { id: 'c', startedAt: t, endedAt: t }, { id: 'd' }]) {
+        input.sessions.push({ parentSessionId: 's', isSidechain: true, startedAt: 0, endedAt: 1, ...child });
+    }
+    assert.equal(buildReport({ scan: input, now }).metrics.scale.subagentRuns, 3);
+});
+
 test('reviewer criticism independent of low-sample rejection', () => {
     const x = { turns: 20, D: 3, labels: { reject: 1 }, criticismRate: 12, rejectRate: 20 };
     assert.equal(buildPersona(x).id, 'reviewer');

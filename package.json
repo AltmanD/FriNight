@@ -1,7 +1,7 @@
 {
   "name": "frinight",
-  "version": "0.2.0",
-  "description": "Read local Claude Code / Codex sessions and turn them into a private, story-style recap.",
+  "version": "0.3.0",
+  "description": "Turn local Claude Code and Codex sessions into private weekly and annual recaps with animated exports.",
   "type": "module",
   "bin": {
     "frinight": "bin/frinight.js"
@@ -21,6 +21,7 @@
     "scan": "node bin/frinight.js scan",
     "doctor": "node bin/frinight.js doctor",
     "test": "node --test",
+    "benchmark": "node scripts/benchmark.js",
     "demo:gen": "node scripts/gen-demo.js",
     "demo": "npm run demo:gen && npm run preview",
     "preview": "node scripts/preview.js"

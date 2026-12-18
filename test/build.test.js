@@ -15,6 +15,23 @@ test('builds reusable empty scans in distinct timezones', () => {
     assert.notEqual(east.meta.range.from, west.meta.range.from);
     assert.deepEqual(scan, before);
 });
+test('同一份只读扫描可跨时区和隐私模式复用，本地时间按目标时区重新解释', () => {
+    const session = Object.freeze({ id: 's', source: 'codex', cwd: '/work/Secret-Proj', title: '修复登录问题' });
+    const events = [
+        { sid: 's', src: 'codex', k: 'prompt', t: null, tzFallback: true, wallTime: '2026-11-19T23:30:00', text: '修复' },
+        { sid: 's', src: 'codex', k: 'tool', t: Date.parse('2026-11-19T18:00:00Z'), cat: 'edit' },
+    ];
+    const scan = Object.freeze({ sessions: Object.freeze([session]), events: Object.freeze(events.map(Object.freeze)), warnings: Object.freeze({}) });
+    const east = buildReport({ scan, now, timezone: 'Asia/Shanghai' });
+    const west = buildReport({ scan, now, timezone: 'America/New_York', options: { redact: true } });
+    assert.deepEqual(east.metrics.rhythm.daily[5], { date: '2026-11-19', turns: 1, toolCalls: 0 });
+    assert.deepEqual(west.metrics.rhythm.daily[5], { date: '2026-11-19', turns: 1, toolCalls: 1 });
+    assert.notEqual(east.metrics.rhythm.latest.occurredAt, west.metrics.rhythm.latest.occurredAt);
+    assert.doesNotMatch(JSON.stringify(west), /Secret-Proj|修复登录问题/);
+    assert.match(JSON.stringify(east.scenes), /修复登录问题/);
+    assert.deepEqual(buildReport({ scan, now, timezone: 'Asia/Shanghai' }), east);
+});
+
 test('redact forces facts on reused scans and invalid inputs fail', () => {
     const scan = { sessions: [], events: [], warnings: {}, stats: {} };
     const report = buildReport({ scan, now, options: { redact: true, summary: 'titles' } });

@@ -45,13 +45,27 @@ export async function generateDemo({ root = ROOT, writeWeb = true } = {}) {
         }
     await fs.writeFile(path.join(codex, "session_index.jsonl"), titles.map(row => JSON.stringify(row)).join("\n") + "\n");
     const scan = await scanSources({ claudeDirs: [claude], codexHomes: [codex] });
-    const report = buildReport({ scan, timezone: "Asia/Shanghai", now: DEMO_NOW, options: { demo: true, summary: "titles" } });
+    const timeline = demoTimeline(scan);
+    const report = buildReport({ scan: timeline, timezone: "Asia/Shanghai", now: DEMO_NOW, options: { demo: true, summary: "titles" } });
     if (writeWeb) {
         await fs.mkdir(path.join(root, "web"), { recursive: true });
         await fs.writeFile(path.join(root, "web/demo-report.json"), JSON.stringify(report, null, 2) + "\n");
         await fs.writeFile(path.join(root, "web/demo-share.json"), JSON.stringify(report.share, null, 2) + "\n");
     }
-    return { scan, report };
+    return { scan, report, timeline };
+}
+// 周报、往期和年报共享一条合成时间线，基准脚本仍取未扩展的单批扫描。
+function demoTimeline(scan) {
+    const sessions = [...scan.sessions], events = [...scan.events];
+    for (let week = 1; week <= 96; week++) {
+        const offset = week * 7 * 86400000;
+        const count = 5 + (week * 13 + Math.floor(week / 4) * 7) % 20;
+        const ids = new Map(scan.sessions.slice(-count).map(s => [s.id, `${week}-${s.id}`]));
+        for (const s of scan.sessions) if (ids.has(s.id)) sessions.push({ ...s, id: ids.get(s.id),
+            startedAt: s.startedAt - offset, endedAt: s.endedAt - offset });
+        for (const e of scan.events) if (ids.has(e.sid)) events.push({ ...e, sid: ids.get(e.sid), t: e.t - offset });
+    }
+    return { ...scan, sessions, events };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     await generateDemo();

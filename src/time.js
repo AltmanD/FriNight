@@ -1,10 +1,16 @@
 export const DEFAULT_TIMEZONE = 'Asia/Shanghai';
 const formatters = new Map();
+const zones = new Map();
 export function normalizeTimezone(value) {
     if (typeof value !== 'string' || value.length > 64 || !/^[A-Za-z0-9_+/-]+$/.test(value))
         return null;
+    if (zones.has(value)) return zones.get(value);
     try {
-        return new Intl.DateTimeFormat('en-US', { timeZone: value }).resolvedOptions().timeZone;
+        // 同一周报会反复使用同一时区，避免为每条记录重新构造 Intl 格式器。
+        const canonical = new Intl.DateTimeFormat('en-US', { timeZone: value }).resolvedOptions().timeZone;
+        if (zones.size >= 128) zones.delete(zones.keys().next().value);
+        zones.set(value, canonical);
+        return canonical;
     }
     catch {
         return null;
@@ -18,8 +24,12 @@ export function zonedParts(t, timezone = DEFAULT_TIMEZONE) {
             timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
             hour: '2-digit', minute: '2-digit', second: '2-digit',
         }));
-    const p = Object.fromEntries(formatters.get(tz).formatToParts(new Date(t)).filter(x => x.type !== 'literal').map(x => [x.type, Number(x.value)]));
-    return { ...p, y: p.year, m: p.month, d: p.day, h: p.hour, mi: p.minute, s: p.second };
+    const parts = {};
+    for (const { type, value } of formatters.get(tz).formatToParts(new Date(t))) {
+        if (type !== 'literal') parts[type] = Number(value);
+    }
+    const { year, month, day, hour, minute, second } = parts;
+    return { year, month, day, hour, minute, second, y: year, m: month, d: day, h: hour, mi: minute, s: second };
 }
 function serial(p) {
     const date = new Date(0);
@@ -91,7 +101,7 @@ export function addCalendarDays(p, days) {
     return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() };
 }
 export function workday(t, timezone) {
-    const p = zonedParts(t, timezone);
+    const p = t?.y !== undefined ? t : zonedParts(t, timezone);
     return dateKey(p.h < 5 ? addCalendarDays(p, -1) : p);
 }
 export const workdayKey = workday;

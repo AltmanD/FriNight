@@ -53,10 +53,15 @@ const catalog = {
     },
 };
 
-export function matchPersonaCopy(id, metrics, localFrom) {
+export function matchPersonaCopy(id, metrics, localFrom, annual = false) {
     const entry = Object.hasOwn(catalog, id) ? catalog[id] : catalog.steady;
     const { name, short: taglineShort, long: tagline, lines, match } = entry;
     const generalCount = match ? lines.length - 1 : lines.length;
     const index = match?.(metrics) ? lines.length - 1 : fnv1a32(localFrom + '|' + id) % generalCount;
-    return { persona: { id, name, taglineShort, tagline }, options: lines.slice(), index };
+    if (annual && id === 'resting') return {
+        persona: { id, name: '暂无画像', taglineShort: '没有找到会话记录。', tagline: '本机没有保留这一年的会话记录。' },
+        options: ['等有了新记录，再来看看。'], index: 0,
+    };
+    const copy = text => annual ? text.replaceAll('下周', '来年').replaceAll('这一周', '这一年').replaceAll('这周', '这一年') : text;
+    return { persona: { id, name, taglineShort: copy(taglineShort), tagline: copy(tagline) }, options: lines.map(copy), index };
 }

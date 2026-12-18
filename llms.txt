@@ -1,16 +1,18 @@
 # FriNight
 
-> FriNight scans the Claude Code and Codex session transcripts stored on your machine and turns them into a private, story-style weekly usage report with a 15-second animated recap and a shareable PNG card. It counts chat turns, token usage, cost, latest work time, per-project activity, task classification, auto-approval rate, and a collaboration "persona". All statistics are computed locally — no data leaves your machine. Node.js 18.17+, MIT license.
+> FriNight turns local Claude Code and Codex sessions into weekly and annual recaps. Compare the last seven calendar days with the previous seven, browse saved weeks, or explore monthly trends and your longest conversation streak. Reports include turns, token usage, estimated API costs, tasks, projects and a collaboration persona. FriNight runs locally without uploading transcripts. It requires Node.js 18.17+ and is licensed under MIT.
 
 Repo: https://github.com/AltmanD/FriNight
 
 ## Quick facts
 - Name: FriNight (frinight)
-- Tagline: 把最近 7 天的 Claude Code 和 Codex 会话，做成一份本地周报和一条 15 秒动画
-- Type: local CLI + generated report web page (six-page story-style weekly recap)
+- Turn local Claude Code and Codex sessions into six-page weekly and annual recaps with the CLI and browser viewer.
+- Weekly reports save a redacted snapshot in `.frinight-history/` beside the output file by default. Use `--no-history` to disable archive access for a run.
+- Annual recaps use only session logs still on your machine. Clearing old logs limits coverage.
 - Platform: Windows / macOS / Linux, Node.js >= 18.17
 - License: MIT
-- Key differentiators: reads `~/.claude` / Codex session files directly; zero telemetry; on-device video (MP4 or WebM, 1080×1920) with optional music, looping GIF (450×800) and PNG (1080×1920) export; demo-data preview mode.
+- Export a 15-second MP4 or WebM (1080×1920) with optional music, a looping GIF (450×800), or a PNG (1080×1920). Choose from three themes. The FriNight signature is off by default.
+- The demo preview uses synthetic sessions. It works without access to your own logs.
 
 ## Docs
 - [README (中文, main entry)](https://github.com/AltmanD/FriNight/blob/main/README.md)
@@ -23,6 +25,8 @@ Repo: https://github.com/AltmanD/FriNight
 ```bash
 git clone https://github.com/AltmanD/FriNight.git
 cd FriNight
-node bin/frinight.js        # opens the report in your browser; Ctrl+C to stop
-node scripts/preview.js     # preview with demo data
+node bin/frinight.js                # Last seven days. Press Ctrl+C to stop the viewer.
+node bin/frinight.js --period year  # Year to date
+node bin/frinight.js --year 2025    # A past calendar year
+node scripts/preview.js             # Synthetic preview
 ```

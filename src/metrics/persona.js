@@ -1,6 +1,6 @@
 export function buildPersona(x) {
     if (x.empty)
-        return { id: 'resting', basis: ['最近 7 天没有会话记录'], candidates: [] };
+        return { id: 'resting', basis: [x.annual ? '这一年未找到会话记录' : '最近 7 天没有会话记录'], candidates: [] };
     const candidates = [];
     if (x.turns >= 5) {
         if (x.D >= 10 && x.autoApproveRate >= 70 && x.rejectRate < 10)
@@ -22,7 +22,7 @@ export function buildPersona(x) {
     }
     candidates.sort((a, b) => b.score - a.score);
     const best = candidates[0];
-    const basis = (best?.basis || (x.turns < 5 ? ['这周只聊了 ' + x.turns + ' 个回合'] : [x.turns + ' 个回合', x.sessions + ' 个会话', x.activeDays + ' 个活跃日'])).filter(s => Array.from(s).length <= 16);
+    const basis = (best?.basis || (x.turns < 5 ? [(x.annual ? '这年只聊了 ' : '这周只聊了 ') + x.turns + ' 个回合'] : [x.turns + ' 个回合', x.sessions + ' 个会话', x.activeDays + ' 个活跃日'])).filter(s => Array.from(s).length <= 16);
     for (const s of [x.turns + ' 个回合', x.sessions + ' 个会话'])
         if (basis.length < 2 && !basis.includes(s))
             basis.push(s);

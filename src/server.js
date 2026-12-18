@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { openBrowser } from './platform.js';
-import { resolveTimezone } from './time.js';
+import { resolveTimezone, zonedParts } from './time.js';
+import { validArchiveId } from './report/history.js';
 import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const WEB_ROOT = path.resolve(HERE, '..', 'web');
@@ -56,38 +57,86 @@ function sendJson(res, status, body) {
  * Local-only viewer. Binds to 127.0.0.1, serves the web/ directory and the
  * in-memory report at /report.json. Nothing is ever sent off the machine.
  */
-export function createServer({ report = null, reportPath = null, webRoot = WEB_ROOT, scan = null, now = Date.now(), options = {}, timezone, rescan, preview = false, build = async (args) => (await import('./report/build.js')).buildReport(args) } = {}) {
+export function createServer({ report = null, reportPath = null, webRoot = WEB_ROOT, scan = null, now = Date.now(), options = {}, timezone, rescan, history = null, preview = false, demoLibrary = null, build = async (args) => (await import('./report/build.js')).buildReport(args) } = {}) {
     const root = path.resolve(webRoot);
     const cache = new Map();
     let loaded, rescanning;
     const unavailable = preview ? 404 : 503;
-    async function getReport(requested) {
-        if (preview)
-            return report || (reportPath ? JSON.parse(await fsp.readFile(reportPath, 'utf8')) : null);
+    const archives = preview ? demoLibrary : history;
+    function originalReport() {
         loaded ||= Promise.resolve(report || (reportPath ? fsp.readFile(reportPath, 'utf8').then(JSON.parse) : null));
-        const original = await loaded;
-        if (preview)
-            return original;
-        const tz = resolveTimezone(timezone || requested);
-        const effective = { ...options, redact: Boolean(options.redact || original?.meta?.redact?.locked), summary: options.summary === 'facts' || original?.metrics?.summary?.mode === 'facts' ? 'facts' : (options.summary || 'titles') };
+        return loaded;
+    }
+    function zone(params, original) {
+        const saved = original?.meta?.range?.timezone;
+        const requested = preview || original?.meta?.demo ? saved : params.get('tz') || saved;
+        return resolveTimezone(timezone || requested);
+    }
+    function localYear(tz) {
+        return zonedParts(new Date(now).getTime(), tz).y;
+    }
+    function selectPeriod(params, saved, tz) {
+        const period = params.get('period');
+        const year = params.get('year');
+        const annual = year !== null || (period ?? saved?.kind ?? options.period) === 'year';
+        if (!annual) return { period: 'last7', year: undefined, same: saved?.kind !== 'year' };
+        const current = localYear(tz);
+        // 直接打开“今年”时随浏览器切换日历年。显式年份和已有快照保持指定的年份。
+        const savedYear = saved?.kind === 'year' ? Number(saved.localFrom.slice(0, 4)) : undefined;
+        const initial = options.year === 'current' ? current : options.year ?? savedYear ?? current;
+        const selected = Number(year ?? (period ? current : initial));
+        if (!Number.isInteger(selected) || selected < 2000 || selected > current)
+            throw Object.assign(new Error(), { name: 'UsageError' });
+        return { period: 'year', year: selected, same: selected === savedYear };
+    }
+    async function library(params) {
+        const original = await originalReport();
+        const tz = zone(params, original);
+        const canBuild = preview ? !!scan : !original?.meta?.demo && !!(scan || rescan);
+        const result = { year: localYear(tz), timezone: tz, canBuild,
+            kind: original?.meta?.range?.kind || 'last7', history: !!archives, entries: [] };
+        try { if (archives) result.entries = await archives.list(); }
+        catch { result.error = '无法读取周报档案，请检查输出目录权限。'; }
+        return result;
+    }
+    async function getReport(params) {
+        const archive = params.get('archive'), period = params.get('period'), year = params.get('year');
+        const invalid = ['archive', 'period', 'year'].some(k => params.getAll(k).length > 1) ||
+            archive !== null && (!validArchiveId(archive) || period !== null || year !== null) ||
+            period !== null && !['week', 'year'].includes(period) ||
+            year !== null && (!/^\d{4}$/.test(year) || period === 'week');
+        if (invalid) throw Object.assign(new Error(), { name: 'UsageError' });
+        if (archive) return (await archives?.load(archive)) ?? null;
+        const original = await originalReport();
+        const tz = zone(params, original);
+        const saved = original?.meta?.range;
+        const selected = selectPeriod(params, saved, tz);
+        if ((preview && !scan) || (original?.meta?.demo && !preview)) return selected.same ? original : null;
+        const effective = {
+            ...options, period: selected.period, year: selected.year,
+            redact: Boolean(options.redact || original?.meta?.redact?.locked),
+            summary: options.summary === 'facts' || original?.metrics?.summary?.mode === 'facts' ? 'facts' : (options.summary || 'titles'),
+        };
         if (effective.redact)
             effective.summary = 'facts';
-        const key = [tz, effective.summary, effective.redact].join(':');
+        const key = [tz, effective.period, effective.year, effective.summary, effective.redact].join(':');
         if (cache.has(key)) {
             const body = cache.get(key);
             cache.delete(key);
             cache.set(key, body);
             return body;
         }
-        const unchanged = original && tz === original.meta?.range?.timezone && effective.redact === Boolean(original.meta?.redact?.locked) && effective.summary === (original.metrics?.summary?.mode || 'titles');
-        if (!scan && !unchanged && rescan) {
+        const unchanged = original && selected.same && tz === original.meta?.range?.timezone && effective.redact === Boolean(original.meta?.redact?.locked) && effective.summary === (original.metrics?.summary?.mode || 'titles');
+        // CLI 已生成同一时区、相同隐私设置的快照时，首次打开无需重新统计。
+        if (unchanged) return original;
+        if (!scan && rescan) {
             rescanning ||= Promise.resolve().then(() => rescan(effective));
             const result = await rescanning;
             scan = result?.scan || result;
             if (result?.now !== undefined)
                 now = result.now;
         }
-        const body = scan ? await build({ scan, timezone: tz, now, options: effective }) : unchanged ? original : null;
+        const body = scan ? await build({ scan, timezone: tz, now, options: effective }) : null;
         if (body) {
             cache.set(key, body);
             if (cache.size > 8)
@@ -117,21 +166,22 @@ export function createServer({ report = null, reportPath = null, webRoot = WEB_R
                 sendJson(res, 400, { error: '无效地址' });
                 return;
             }
-            if (pathname.includes(String.fromCharCode(92)) || pathname.includes(String.fromCharCode(0)) || pathname.split('/').includes('..')) {
+            if (pathname.includes(String.fromCharCode(92)) || pathname.includes(String.fromCharCode(0)) || pathname.split('/').some(part => part === '..' || part.toLowerCase() === '.frinight-history')) {
                 sendJson(res, 403, { error: 'Forbidden' });
                 return;
             }
-            if (pathname === '/report.json' || pathname === '/share.json') {
+            if (['/report.json', '/share.json', '/library.json'].includes(pathname)) {
                 let body;
                 try {
-                    body = await getReport(url.searchParams.get('tz'));
+                    body = pathname === '/library.json' ? await library(url.searchParams) : await getReport(url.searchParams);
                 }
-                catch {
+                catch (err) {
+                    if (err.name === 'UsageError') return sendJson(res, 400, { error: '报告周期或档案编号无效' });
                     sendJson(res, unavailable, { error: '无法读取报告，请刷新后重试。' });
                     return;
                 }
                 if (!body) {
-                    sendJson(res, unavailable, { error: '还没有生成报告' });
+                    sendJson(res, url.searchParams.has('archive') ? 404 : unavailable, { error: '没有找到这份报告' });
                     return;
                 }
                 if (pathname === '/share.json') {

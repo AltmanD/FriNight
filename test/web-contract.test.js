@@ -17,6 +17,30 @@ test('every supported report state renders without missing strings or fallback p
         assert.doesNotMatch(html, /undefined|NaN|\[object Object\]|>null<|—|暂无更多记录|这次会话暂时没有内容摘要/);
     }
 });
+test('首页呈现真实七日回合，缺失或无效的旧数据不推算趋势', async () => {
+    const render = await appRenderer();
+    const report = buildReport({ scan: { sessions: [{ id: 's' }], events: [{ k: 'prompt', sid: 's', t, src: 'codex', text: '讨论' }] }, now });
+    const html = render(report);
+    assert.equal(html.match(/class="day"/g).length, 7);
+    assert.match(html, /周五，11\/20 · 1 回合 · 调用工具 0 次/);
+    report.metrics.rhythm.daily[0].date = '<script>';
+    assert.doesNotMatch(render(report), /daily-chart|<script>/);
+    delete report.metrics.rhythm.daily;
+    assert.doesNotMatch(render(report), /daily-chart/);
+    assert.match(render(report), /本周活跃主会话/);
+});
+
+test('无会话显示排查命令，只有工具记录时保留统计并说明无法分享的原因', async () => {
+    const render = await appRenderer();
+    for (const events of [[], [{ k: 'tool', sid: 's', t, src: 'codex', cat: 'edit' }]]) {
+        const report = buildReport({ scan: { sessions: [{ id: 's' }], events }, now });
+        const html = render(report);
+        assert.match(html, events.length ? /没有对话回合/ : /node bin\/frinight.js doctor/);
+        assert.match(html, /id="share-button" disabled/);
+        assert.doesNotMatch(html, /daily-chart/);
+    }
+});
+
 test('browser sensitive checks exactly match generator and project hashes block edited wishes', async () => {
     const code = await fs.readFile(new URL('../web/share.js', import.meta.url), 'utf8');
     const start = code.indexOf('function sensitive('), end = code.indexOf('\nfunction fit(', start);
@@ -55,4 +79,27 @@ test('partial cost and active session scope are explicit in the report, webpage 
     assert.match(html, /本周活跃主会话/);
     assert.match(html, /Codex 1；子代理和审核线程并入主会话/);
     assert.match(report.metrics.notes.join('\n'), /仅含已计价用量/);
+});
+
+test('周报不为记录缺失或零分母编造百分比，旧快照不强制提供比较', async () => {
+    const render = await appRenderer();
+    const report = buildReport({ scan: { sessions: [{ id:'s' }], events:[{ k:'prompt', sid:'s', t, src:'codex', text:'讨论' }] }, now });
+    assert.match(render(report),/上周未找到记录/);
+    report.metrics.comparison.sessions = 1;
+    assert.match(render(report),/比上周多 1 回合/);
+    delete report.metrics.comparison;
+    assert.doesNotMatch(render(report), /id="compare"|NaN|Infinity/);
+});
+
+test('年度首页只显示实际月份和留存提示，空年报不假定用户休息了一年', async () => {
+    const render = await appRenderer();
+    const scan = { sessions:[{id:'s'}], events:[{k:'prompt',sid:'s',t,src:'codex',text:'阅读文章'}] };
+    const html = render(buildReport({scan,now,options:{period:'year'}}));
+    assert.equal(html.match(/class="day"/g).length,11);
+    assert.match(html,/最长连续 1 天/);
+    assert.match(html,/仅统计本机保留的记录/);
+    assert.doesNotMatch(html,/周|NaN|undefined/);
+    const empty = render(buildReport({scan,now,options:{year:2025}}));
+    assert.match(empty,/这一年没找到会话/);
+    assert.doesNotMatch(empty,/休息中|周|daily-chart/);
 });

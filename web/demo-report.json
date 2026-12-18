@@ -4,7 +4,7 @@
     "brand": "FriNight",
     "generator": {
       "name": "frinight",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     "generatedAt": "2026-11-20T13:03:11.000Z",
     "generatedDate": "2026-11-20",
@@ -319,6 +319,43 @@
     "rhythm": {
       "activeMs": 85020000,
       "activeDays": 6,
+      "daily": [
+        {
+          "date": "2026-11-14",
+          "turns": 56,
+          "toolCalls": 56
+        },
+        {
+          "date": "2026-11-15",
+          "turns": 56,
+          "toolCalls": 56
+        },
+        {
+          "date": "2026-11-16",
+          "turns": 55,
+          "toolCalls": 55
+        },
+        {
+          "date": "2026-11-17",
+          "turns": 43,
+          "toolCalls": 43
+        },
+        {
+          "date": "2026-11-18",
+          "turns": 42,
+          "toolCalls": 42
+        },
+        {
+          "date": "2026-11-19",
+          "turns": 41,
+          "toolCalls": 41
+        },
+        {
+          "date": "2026-11-20",
+          "turns": 0,
+          "toolCalls": 0
+        }
+      ],
       "nightShare": 0,
       "peakHour": 11,
       "latest": {
@@ -553,6 +590,15 @@
       "timezoneFallbacks": 0,
       "ambiguous": 0,
       "nonexistent": 0
+    },
+    "comparison": {
+      "from": "2026-11-07",
+      "through": "2026-11-13",
+      "sessions": 18,
+      "turns": 171,
+      "toolCalls": 171,
+      "tokens": 3150800,
+      "usd": 3.3554
     }
   }
 }

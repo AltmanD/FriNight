@@ -1,6 +1,8 @@
 node_modules/
 .demo/
 frinight-report.json
+frinight-year-*.json
+.frinight-history/
 frinight-share.json
 .review/
 *.log

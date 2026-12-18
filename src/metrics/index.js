@@ -3,14 +3,17 @@ import { classifyPrompt, emptySentiment } from './sentiment.js';
 import { buildCost } from './pricing.js';
 import { buildPersona } from './persona.js';
 import { projectKey, projectName } from '../paths.js';
-import { zonedParts, dateKey, clock, workday, timePeriod } from '../time.js';
+import { zonedParts, dateKey, clock, workday, timePeriod, addCalendarDays } from '../time.js';
 import { dur } from '../format.js';
 const ACTIVITY = new Set(['prompt', 'tool', 'result', 'assistant', 'usage']);
 const ratio = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
 export function activeDuration(events) {
-    const times = events.filter(e => ACTIVITY.has(e.k)).map(e => e.t).sort((a, b) => a - b);
+    return sortedDuration([...events].sort((a, b) => a.t - b.t));
+}
+function sortedDuration(events) {
     let total = 0, previous;
-    for (const t of times) {
+    for (const { k, t } of events) {
+        if (!ACTIVITY.has(k)) continue;
         total += previous === undefined || t - previous > 900000 ? 60000 : t - previous;
         previous = t;
     }
@@ -35,9 +38,9 @@ export function buildMetrics({ scan, range, timezone = range.timezone, options =
         const p = s.events.filter(e => e.k === 'prompt' && !e.isSlash);
         s.turns = p.length;
         s.lastTurn = p.at(-1)?.t || 0;
-        s.taskId = p.length ? classifySession(s).id : null;
         s.classification = p.length ? classifySession(s) : null;
-        s.activeMs = activeDuration(s.events);
+        s.taskId = s.classification?.id ?? null;
+        s.activeMs = sortedDuration(s.events);
     }
     const prompts = events.filter(e => e.k === 'prompt' && !e.isSlash), tools = events.filter(e => e.k === 'tool');
     const usage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
@@ -72,21 +75,36 @@ export function buildMetrics({ scan, range, timezone = range.timezone, options =
     for (const k of ['praise', 'criticism', 'neutral'])
         sentiment[k + 'Rate'] = ratio(sentiment[k], prompts.length);
     sentiment.lowSample = prompts.length < 10;
-    const activity = events.filter(e => e.k === 'prompt' || e.k === 'tool'), clockEvents = activity.filter(e => !e.ambiguous && !e.nonexistent);
-    const hours = Array(24).fill(0);
-    let night = 0;
-    for (const e of clockEvents) {
-        const h = zonedParts(e.t, timezone).h;
-        hours[h]++;
-        if (h >= 22 || h < 4)
-            night++;
+    // 自然日用于七天趋势，凌晨五点前的收工时间仍归到前一工作日。
+    const first = zonedParts(range.fromMs, timezone);
+    const daily = Array.from({ length: range.days ?? 7 }, (_, i) => ({
+        date: dateKey(addCalendarDays(first, i)), turns: 0, toolCalls: 0,
+    }));
+    const byDate = new Map(daily.map(day => [day.date, day]));
+    const hours = Array(24).fill(0), activeDates = new Set(), workdays = new Map();
+    let night = 0, timed = 0;
+    for (const e of events) {
+        if (e.k !== 'prompt' && e.k !== 'tool') continue;
+        const local = zonedParts(e.t, timezone);
+        const date = dateKey(local), day = byDate.get(date);
+        activeDates.add(date);
+        if (day && e.k === 'tool') day.toolCalls++;
+        if (day && e.k === 'prompt' && !e.isSlash) day.turns++;
+        if (e.ambiguous || e.nonexistent) continue;
+        timed++;
+        hours[local.h]++;
+        if (local.h >= 22 || local.h < 4) night++;
+        if (e.k === 'prompt' && !e.isSlash) {
+            const minute = (local.h * 60 + local.mi - 300 + 1440) % 1440;
+            workdays.set(workday(local), { event: e, minute });
+        }
     }
-    const rhythm = { activeMs: activeDuration(events), activeDays: new Set(activity.map(e => dateKey(e.t, timezone))).size, nightShare: ratio(night, clockEvents.length), peakHour: clockEvents.length ? hours.lastIndexOf(Math.max(...hours)) : null, latest: null };
-    const workdays = new Map();
-    for (const e of prompts.filter(e => !e.ambiguous && !e.nonexistent))
-        workdays.set(workday(e.t, timezone), e);
-    const finalTurns = [...workdays.values()].sort((a, b) => { const pa = zonedParts(a.t, timezone), pb = zonedParts(b.t, timezone); return ((pb.h * 60 + pb.mi - 300 + 1440) % 1440) - ((pa.h * 60 + pa.mi - 300 + 1440) % 1440) || b.t - a.t; });
-    const latestEvent = finalTurns[0];
+    const rhythm = {
+        activeMs: sortedDuration(events), activeDays: activeDates.size, daily,
+        nightShare: ratio(night, timed), peakHour: timed ? hours.lastIndexOf(Math.max(...hours)) : null, latest: null,
+    };
+    const finalTurns = [...workdays.values()].sort((a, b) => b.minute - a.minute || b.event.t - a.event.t);
+    const latestEvent = finalTurns[0]?.event;
     let latestSession = null, latestEvents = [];
     if (latestEvent) {
         latestSession = bySession.get(latestEvent.sid);
@@ -108,10 +126,16 @@ export function buildMetrics({ scan, range, timezone = range.timezone, options =
     }
     const projects = [...projectsByKey.values()].map(p => ({ ...p, name: [...p.names].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0] })).sort((a, b) => b.turns - a.turns || b.sessions - a.sessions || a.name.localeCompare(b.name)).map((p, i) => ({ name: p.name, alias: i < 26 ? '项目 ' + String.fromCharCode(65 + i) : '项目 ' + (i + 1), sessions: p.sessions, turns: p.turns, share: ratio(p.turns, prompts.length) }));
     const longest = [...sessions].filter(s => s.activeMs > 0).sort((a, b) => b.activeMs - a.activeMs || b.turns - a.turns || (b.events.at(-1)?.t || 0) - (a.events.at(-1)?.t || 0))[0];
-    const childIds = new Set(scan.sessions.filter(s => s.isSidechain && (events.some(e => e.subagentId === s.id || e.subagentId === s.file) || s.startedAt < range.toMs && s.endedAt >= range.fromMs)).map(s => s.id));
+    const referenced = new Set();
+    for (const event of events) if (event.subagentId) referenced.add(event.subagentId);
+    const childIds = new Set(scan.sessions.filter(s => s.isSidechain && (
+        referenced.has(s.id) || referenced.has(s.file) || s.startedAt < range.toMs && s.endedAt >= range.fromMs
+    )).map(s => s.id));
     const scale = { turns: prompts.length, slashCommands: events.filter(e => e.k === 'prompt' && e.isSlash).length, sessions: sessions.length, subagentRuns: childIds.size, toolCalls: tools.length, toolErrors: events.filter(e => e.k === 'result' && e.ok === false && !e.rejectedBy && !['reject'].includes(e.decision)).length };
     const sources = ['claude', 'codex'].map(id => { const ee = events.filter(e => e.src === id); return { id, label: id === 'claude' ? 'Claude Code' : 'Codex', sessions: new Set(ee.map(e => e.sid)).size, turns: ee.filter(e => e.k === 'prompt' && !e.isSlash).length, tokens: ee.reduce((n, e) => n + (e.usage ? Object.values(e.usage).reduce((a, b) => a + (Number(b) || 0), 0) : 0), 0) }; }).filter(s => s.sessions);
     const cost = buildCost(events, options.pricing), warnings = { parseErrors: scan.warnings?.parseErrors || 0, unknown: scan.warnings?.unknown || 0, timezoneFallbacks: events.filter(e => e.tzFallback).length, ambiguous: events.filter(e => e.ambiguous).length, nonexistent: events.filter(e => e.nonexistent).length };
+    const annual = range.kind === 'year';
+    const period = annual ? '这一年' : '最近 7 天';
     const notes = [];
     if (cost.displayable)
         notes.push('花费按公开价格估算，不是账单。');
@@ -120,7 +144,7 @@ export function buildMetrics({ scan, range, timezone = range.timezone, options =
     if (usage.tokens && cost.usd === null)
         notes.push('这些模型或用量暂无报价，无法估算花费。可以用 --pricing 补充价格。');
     if (scale.sessions)
-        notes.push('会话数统计最近 7 天活跃的主会话；子代理和审核线程并入父会话。');
+        notes.push('会话数统计' + period + '活跃的主会话；子代理和审核线程并入父会话。');
     if (scale.turns && !usage.tokens)
         notes.push('这些会话没有记录 token 用量，可能来自较旧的客户端版本。');
     if (sources.length > 1)
@@ -131,19 +155,20 @@ export function buildMetrics({ scan, range, timezone = range.timezone, options =
         notes.push('授权记录不足 5 次，协作页不显示自动放行比例。');
     notes.push('任务类型与情绪为规则推断。');
     if (!events.length)
-        notes.push('最近 7 天本地没有找到 Claude Code 或 Codex 的会话记录。');
+        notes.push(period + '本地没有找到 Claude Code 或 Codex 的会话记录。');
     else if (!scale.turns)
-        notes.push('最近 7 天有会话记录，但没有你和它的对话回合，所以没有分享图。');
+        notes.push(period + '有会话记录，但没有你和它的对话回合，所以没有分享图。');
     if (warnings.timezoneFallbacks)
         notes.push('有 ' + warnings.timezoneFallbacks + ' 条记录没有时区信息，已按 ' + timezone + ' 解释。');
     if (warnings.parseErrors)
         notes.push('跳过 ' + warnings.parseErrors + ' 行无法解析的记录');
     if (sources.some(s => s.id === 'claude'))
         notes.push('Claude Code 默认只保留约 30 天的会话记录（cleanupPeriodDays）。');
+    if (annual) notes.push('年度回顾仅统计本机仍保留的记录，已清理的会话无法计入。');
     notes.push('按 ' + timezone + ' 统计：' + range.label);
     const promptSessions = sessions.filter(s => s.turns).length;
     const persona = buildPersona({
-        ...scale, ...collaboration, ...rhythm, ...sentiment, empty: !events.length,
+        ...scale, ...collaboration, ...rhythm, ...sentiment, annual, empty: !events.length,
         maxSessionTurns: sessions.reduce((max, session) => Math.max(max, session.turns), 0),
         majorProjects: [...projectsByKey.values()].filter(p => p.key && p.turns >= prompts.length * .2).length,
         readingSessions: items.find(item => item.id === 'reading')?.sessions || 0,
